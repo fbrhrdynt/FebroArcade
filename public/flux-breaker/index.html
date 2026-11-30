@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Flux Breaker · Febro Arcade</title>
+<meta name="description" content="Smash neon bricks, chain combos and grab power-ups in Flux Breaker — an original Febro Arcade game.">
+<meta name="theme-color" content="#070815">
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="manifest" href="/arcade-manifest.json">
+<link rel="apple-touch-icon" href="/assets/arcade-icon-180.png">
+<link rel="stylesheet" href="./style.css?v=2">
+</head>
+<body data-arcade-game="flux">
+<header class="fx-top">
+  <a class="fx-back" href="/" aria-label="Back to Febro Arcade">←<span> Arcade</span></a>
+  <div class="fx-title"><b>FLUX</b> BREAKER</div>
+  <div class="fx-tools">
+    <a class="fx-tool" href="/leaderboard/?game=flux" aria-label="Rankings">🏆</a>
+    <button class="fx-tool" id="soundBtn" type="button" aria-pressed="true" aria-label="Sound on">🔊</button>
+    <button class="fx-tool" id="pauseBtn" type="button" aria-label="Pause">⏸</button>
+    <button class="fx-tool" id="fsBtn" type="button" aria-label="Fullscreen">⛶</button>
+  </div>
+</header>
+<main class="fx-stage" id="stage">
+  <canvas id="game" aria-label="Flux Breaker game board" role="img"></canvas>
+  <div class="fx-hud" aria-live="off">
+    <div><small>SCORE</small><strong id="hudScore">0</strong></div>
+    <div><small>LEVEL</small><strong id="hudLevel">1</strong></div>
+    <div class="fx-lives" id="hudLives" aria-label="Lives"></div>
+    <div class="fx-combo" id="hudCombo" hidden></div>
+  </div>
+
+  <section class="fx-overlay" id="startScreen">
+    <div class="fx-card">
+      <p class="fx-kicker">FEBRO ORIGINALS · ARCADE</p>
+      <h1><span>FLUX</span> BREAKER</h1>
+      <p class="fx-lede">Shatter neon walls. Keep the ball alive. Chain hits for a combo multiplier.</p>
+      <ul class="fx-how">
+        <li><kbd>Mouse</kbd> / <kbd>drag</kbd> / <kbd>←</kbd><kbd>→</kbd> move</li>
+        <li><kbd>Space</kbd> / <kbd>tap</kbd> launch &amp; fire lasers</li>
+        <li><kbd>P</kbd> pause</li>
+      </ul>
+      <div class="fx-powers" aria-label="Power-ups">
+        <span style="--c:#4ff3ff">◎ Multi</span><span style="--c:#7dff8a">↔ Wide</span><span style="--c:#ff5fd2">⚡ Laser</span><span style="--c:#ffd84f">◷ Slow</span><span style="--c:#8ea2ff">▁ Shield</span><span style="--c:#ff6b6b">♥ Life</span>
+      </div>
+      <button class="fx-play" id="playBtn" type="button">PLAY</button>
+      <p class="fx-best" id="bestLine"></p>
+    </div>
+  </section>
+
+  <section class="fx-overlay" id="pauseScreen" hidden>
+    <div class="fx-card fx-small">
+      <h2>PAUSED</h2>
+      <button class="fx-play" id="resumeBtn" type="button">RESUME</button>
+      <button class="fx-ghost" id="quitBtn" type="button">End run</button>
+    </div>
+  </section>
+
+  <section class="fx-overlay" id="overScreen" hidden>
+    <div class="fx-card">
+      <p class="fx-kicker" id="overKicker">RUN COMPLETE</p>
+      <h2 id="overTitle">GAME OVER</h2>
+      <div class="fx-results">
+        <div><small>SCORE</small><strong id="overScore">0</strong></div>
+        <div><small>LEVEL</small><strong id="overLevel">1</strong></div>
+        <div><small>BEST COMBO</small><strong id="overCombo">x1</strong></div>
+      </div>
+      <p class="fx-best" id="overBest"></p>
+      <p class="fx-online" id="onlineScoreStatus" role="status"></p>
+      <button class="fx-play" id="againBtn" type="button">PLAY AGAIN</button>
+      <a class="fx-ghost" href="/leaderboard/?game=flux">View rankings</a>
+    </div>
+  </section>
+</main>
+<script src="/assets/leaderboard-client.js?v=16"></script>
+<script src="/assets/player-name.js?v=16"></script>
+<script src="./game.js?v=1"></script>
+</body>
+</html>

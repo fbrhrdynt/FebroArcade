@@ -39,8 +39,8 @@ const upsertBestTime = db.prepare(`INSERT INTO bests(player_id,game,mode,score,a
  ON CONFLICT(player_id,game,mode) DO UPDATE SET score=excluded.score, achieved_ms=excluded.achieved_ms WHERE excluded.score<bests.score`);
 const countRunToday = db.prepare('SELECT COUNT(*) AS n FROM runs WHERE player_id=? AND finished_ms>=?');
 
-const GAME_MODES={snake:['chill','classic','turbo'],orbit:['standard'],skyhop:['world-1','world-2','world-3'],hoof:['sandbox','race50'],octopus:['freeclimb','climb8']};
-const GAME_LABEL={snake:'Neon Snake',orbit:'Orbit Run',skyhop:'SKYHOP',hoof:'Hoof Hustle',octopus:'Octo Ascent'};
+const GAME_MODES={snake:['chill','classic','turbo'],orbit:['standard'],skyhop:['world-1','world-2','world-3'],hoof:['sandbox','race50'],octopus:['freeclimb','climb8'],flux:['arcade']};
+const GAME_LABEL={snake:'Neon Snake',orbit:'Orbit Run',skyhop:'SKYHOP',hoof:'Hoof Hustle',octopus:'Octo Ascent',flux:'Flux Breaker'};
 const timeGame = (game,mode) => (game === 'hoof' && mode === 'race50') || (game === 'octopus' && mode === 'climb8');
 const rate=new Map();
 function send(res,status,body,extra={}){
@@ -79,6 +79,9 @@ function verifyScore(game,mode,score,seconds){
   if(score>3970 || score%10!==0)return 'Format skor Snake tidak valid';
   const fastest=mode==='turbo'?.058:mode==='classic'?.082:.112;
   if(score/10>Math.floor((seconds+1)/(fastest*2)))return 'Skor terlalu tinggi untuk durasi permainan';
+ } else if(game==='flux'){
+  // a brick is worth at most 40 x5 combo; even with multi-ball and lasers clearing is bounded, plus 250 per cleared level
+  if(score>2000000||score>Math.ceil(seconds*900)+3000)return 'Skor melebihi batas permainan';
  } else if(game==='orbit'){
   if(score>Math.ceil(seconds*73)+3)return 'Jarak melebihi batas mekanik permainan';
  } else if(game==='skyhop'){

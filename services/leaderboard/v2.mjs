@@ -11,8 +11,9 @@ export const CATALOG=[
  ['tribeworld','TribeWorld','Strategy','Medium','/tribeworld/','/tribeworld/cover.webp'],
  ['hoof','Hoof Hustle','Sandbox','Easy','/hoof-hustle/','/hoof-hustle/cover.webp'],
  ['octopus','Octo Ascent','Sandbox','Medium','/octo-ascent/','/octo-ascent/cover.webp'],
- ...Object.entries(TITLES).map(([id,title])=>[id,title,['2048-remix','fruit-merge','memory-flip'].includes(id)?'Puzzle':'Arcade',id==='pixel-runner'?'Hard':'Medium','/'+id+'/',null])
-].map(([id,title,category,difficulty,url,art],i)=>({id,title,category,difficulty,url,art,order:i,new:!!TITLES[id]}));
+ ...Object.entries(TITLES).map(([id,title])=>[id,title,['2048-remix','fruit-merge','memory-flip'].includes(id)?'Puzzle':'Arcade',id==='pixel-runner'?'Hard':'Medium','/'+id+'/',null]),
+ ['flux','Flux Breaker','Arcade','Medium','/flux-breaker/',null]
+].map(([id,title,category,difficulty,url,art],i)=>({id,title,category,difficulty,url,art,order:i,new:!!TITLES[id]||id==='flux'}));
 const defs=[['cyber-initiate','Neon Initiate','Finish a verified Cyber Runner round',1],['first-run','First Flight','Finish your first verified round',1],['ten-runs','Regular Player','Finish 10 verified rounds',10],['hundred-runs','Arcade Legend','Finish 100 verified rounds',100],['explorer','Explorer','Play 5 different scored games',5],['record','Record Breaker','Set a personal record',1]];
 export function install(db,{send,getPlayer,readBody,cleanName,validateLegacy,origin,prod}){
  db.exec(`CREATE TABLE IF NOT EXISTS v3_quest_claims(player_id TEXT NOT NULL,quest TEXT NOT NULL,period TEXT NOT NULL,claimed_ms INTEGER NOT NULL,PRIMARY KEY(player_id,quest,period));

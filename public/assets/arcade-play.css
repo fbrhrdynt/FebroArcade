@@ -1,0 +1,59 @@
+/* Shared full-screen player chrome for rebuilt Febro Arcade games. */
+.ap { --ink: #f5f3ff; --muted: #a7a3d6; --a: #7cf6ff; --b: #b68cff; --c: #ff7ac8; margin: 0; height: 100%; min-height: 100dvh; background: #0d0a24; color: var(--ink);
+  font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+.ap * { box-sizing: border-box; }
+.ap button, .ap a { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+.ap :focus-visible { outline: 2px solid var(--a); outline-offset: 3px; }
+html:has(.ap) { height: 100%; background: #0d0a24; }
+
+.ap-top { position: fixed; inset: 0 0 auto; z-index: 20; height: calc(54px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 12px 0; display: flex; align-items: center; gap: 10px; background: linear-gradient(#0d0a24e6, #0d0a2400); }
+.ap-back { text-decoration: none; padding: 8px 12px; border-radius: 12px; background: #ffffff12; border: 1px solid #ffffff1f; font-weight: 700; font-size: 14px; }
+.ap-title { flex: 1; text-align: center; font-weight: 900; letter-spacing: .18em; font-size: 14px; color: var(--muted); }
+.ap-title b { color: var(--a); text-shadow: 0 0 12px color-mix(in srgb, var(--a) 60%, transparent); }
+.ap-tools { display: flex; gap: 6px; }
+.ap-tool { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; border: 1px solid #ffffff1f; background: #ffffff12; text-decoration: none; cursor: pointer; font-size: 16px; }
+.ap-tool:hover, .ap-back:hover { background: #ffffff22; }
+@media (max-width: 520px) { .ap-back span { display: none; } .ap-title { letter-spacing: .1em; font-size: 12px; } }
+
+.ap-stage { position: fixed; inset: 0; }
+.ap-stage > canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.ap-score { position: fixed; z-index: 10; top: calc(64px + env(safe-area-inset-top)); left: 0; right: 0; text-align: center; pointer-events: none; }
+.ap-score strong { display: block; font-size: clamp(48px, 12vw, 84px); line-height: 1; font-weight: 950; font-variant-numeric: tabular-nums; text-shadow: 0 4px 30px #0007; }
+.ap-score small { display: block; margin-top: 6px; font-size: 11px; letter-spacing: .3em; font-weight: 800; color: #ffffffa0; }
+
+.ap-overlay { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 70px 16px 20px; background: radial-gradient(ellipse at 50% 30%, #2a1a63cc, #0d0a24ee 70%); backdrop-filter: blur(6px); }
+.ap-overlay[hidden] { display: none; }
+.ap-card { width: min(440px, 100%); max-height: 100%; overflow: auto; padding: 28px 24px; border-radius: 26px; text-align: center; background: linear-gradient(160deg, #221a52f0, #120d30f0); border: 1px solid #ffffff26;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--b) 35%, transparent), 0 30px 80px -20px color-mix(in srgb, var(--b) 55%, transparent), inset 0 1px 0 #ffffff26; animation: ap-in .45s cubic-bezier(.2,1.4,.4,1); }
+.ap-small { width: min(340px, 100%); }
+@keyframes ap-in { from { transform: translateY(20px) scale(.94); opacity: 0; } }
+.ap-kicker { margin: 0 0 6px; font-size: 11px; letter-spacing: .22em; font-weight: 800; color: var(--muted); }
+.ap-card h1, .ap-card h2 { margin: 0 0 12px; font-size: clamp(40px, 11vw, 60px); line-height: .95; font-weight: 950;
+  background: linear-gradient(90deg, var(--a), var(--b) 55%, var(--c)); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 18px color-mix(in srgb, var(--b) 45%, transparent)); }
+.ap-lede { margin: 0 0 16px; color: #d6d3f5; line-height: 1.5; }
+.ap-how { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 6px; color: #d6d3f5; font-size: 14px; }
+.ap kbd { display: inline-block; min-width: 26px; padding: 2px 7px; margin: 0 2px; border-radius: 7px; background: #ffffff16; border: 1px solid #ffffff2e; border-bottom-width: 3px; font: 700 12px ui-monospace, monospace; }
+.ap .ap-play { display: block; width: 100%; padding: 16px; border: 0; border-radius: 16px; cursor: pointer; font-weight: 950; font-size: 20px; letter-spacing: .16em; color: #170b35;
+  background: linear-gradient(90deg, var(--a), var(--b) 50%, var(--c)); background-size: 200% 100%; box-shadow: 0 10px 30px -8px color-mix(in srgb, var(--c) 70%, transparent), inset 0 -3px 0 #0003; animation: ap-flow 3s linear infinite; transition: transform .15s; }
+.ap-play:hover { transform: translateY(-2px); } .ap-play:active { transform: scale(.98); }
+@keyframes ap-flow { to { background-position: -200% 0; } }
+.ap .ap-ghost { display: block; width: 100%; margin-top: 10px; padding: 12px; border-radius: 14px; border: 1px solid #ffffff26; background: #ffffff0e; cursor: pointer; text-decoration: none; font-weight: 700; }
+.ap-best { margin: 12px 0 0; color: var(--muted); font-size: 13px; min-height: 1em; }
+.ap-online { margin: 6px 0 14px; color: var(--a); font-size: 13px; min-height: 1em; }
+.ap-results { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 6px; }
+.ap-results div { padding: 12px 6px; border-radius: 14px; background: #ffffff0e; border: 1px solid #ffffff1c; }
+.ap-results small { display: block; font-size: 10px; letter-spacing: .16em; color: var(--muted); font-weight: 800; }
+.ap-results strong { font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .ap-play, .ap-card { animation: none; } }
+/* short screens (phones in landscape): keep the whole start card, and its Play button, on screen */
+@media (max-height: 560px) {
+  .ap-overlay { padding: 52px 12px 8px; }
+  .ap-card { padding: 14px 18px; border-radius: 20px; }
+  .ap-card h1, .ap-card h2 { font-size: 30px; margin-bottom: 6px; }
+  .ap-card h1 br { display: none; }
+  .ap-lede { font-size: 13px; margin-bottom: 8px; }
+  .ap-how, .ap-kicker { display: none; }
+  .ap .ap-play { padding: 11px; font-size: 16px; }
+  .ap-results { margin: 6px 0; } .ap-results div { padding: 6px; } .ap-results strong { font-size: 18px; }
+  .ap-online { margin: 4px 0 8px; }
+}
