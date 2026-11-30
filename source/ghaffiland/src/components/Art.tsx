@@ -1,5 +1,11 @@
 import type {ReactNode} from 'react';
-export function Art({name,label,size=80}:{name:string;label?:string;size?:number}){
+/** Subjects with a real photograph in public/photos (sources in public/photos/credits.json). */
+export const PHOTOS=new Set(['cat','dog','bird','fish','cow','lion','rabbit','duck','elephant','turtle','butterfly','horse','monkey','panda','chicken','woodpecker','caterpillar',
+ 'apple','ball','book','hat','table','chair','car','bag','clock','house','flower','moon','bread','cup','tree','eye','banana',
+ 'grass','leaves','seeds','meat','carrot','bamboo','insect','vegetable','worm']);
+/** Picture for a subject. `real` shows the photograph when there is one; menus and decorations keep the illustration. */
+export function Art({name,label,size=80,real=false}:{name:string;label?:string;size?:number;real?:boolean}){
+ if(real&&PHOTOS.has(name))return <img className="photo-art" src={(globalThis as {__GHAFFI_MEDIA__?:Record<string,string>}).__GHAFFI_MEDIA__?.[`photo:${name}`]||`./photos/${name}.webp`} width={size} height={size} alt={label||''} aria-hidden={!label} loading="lazy" decoding="async" draggable={false}/>;
  const eye=<><circle cx="39" cy="48" r="3" fill="#202020"/><circle cx="61" cy="48" r="3" fill="#202020"/></>;
  const smile=<path d="M43 62q7 7 14 0" fill="none"/>;
  const drawings:Record<string,ReactNode>={
@@ -11,6 +17,8 @@ export function Art({name,label,size=80}:{name:string;label?:string;size?:number
  bamboo:<><path d="M36 12v76M62 12v76M28 35h16M54 55h16M32 46Q3 34 12 17q30 0 24 29M60 39q36-22 31-37-30 3-31 37" stroke="#379e66" strokeWidth="12"/><path d="M36 12v76M62 12v76" stroke="#244f38" strokeWidth="2"/></>,
  insect:<><ellipse cx="50" cy="57" rx="16" ry="26" fill="#ffda5d"/><circle cx="50" cy="25" r="14" fill="#ff986c"/><path d="m36 50-21-9m20 22-25 10m53-23 21-9M65 63l25 10M44 15l-12-9M56 15l12-9"/></>,
  vegetable:<><circle cx="29" cy="35" r="17" fill="#8ccc8a"/><circle cx="53" cy="28" r="19" fill="#8ccc8a"/><circle cx="76" cy="42" r="17" fill="#8ccc8a"/><path d="M23 52h54L68 87H32Z" fill="#ff986c"/></>,
+ caterpillar:<><g fill="#a7e7ae"><circle cx="20" cy="62" r="11"/><circle cx="36" cy="56" r="12"/><circle cx="53" cy="54" r="12"/><circle cx="70" cy="50" r="12"/></g><circle cx="84" cy="40" r="13" fill="#8ccc8a"/><circle cx="88" cy="37" r="2.5" fill="#202020" stroke="none"/><path d="M80 28l-4-10m12 9 3-11M20 73v8m16-14v8m17-9v8m17-11v8"/></>,
+ woodpecker:<><ellipse cx="45" cy="55" rx="24" ry="30" fill="#202020"/><circle cx="55" cy="30" r="15" fill="#fff9ed"/><path d="M48 16q8-8 18 2" fill="#ed6555"/><path d="m68 30 26-4-26 9" fill="#ffda5d"/><circle cx="58" cy="28" r="3" fill="#202020"/><path d="M33 50q8 12 0 22M10 88h80" fill="none"/></>,
  worm:<><path d="M15 76C-2 33 57 37 42 66 23 94 84 94 83 38" stroke="#ffc1d5" strokeWidth="16"/><circle cx="82" cy="35" r="3" fill="#202020" stroke="none"/></>,
  monkey:<><circle cx="50" cy="47" r="35" fill="#ad7959"/><circle cx="17" cy="49" r="13" fill="#e6af6c"/><circle cx="83" cy="49" r="13" fill="#e6af6c"/><ellipse cx="50" cy="56" rx="24" ry="26" fill="#e6af6c"/>{eye}{smile}</>,
  panda:<><circle cx="50" cy="53" r="32" fill="white"/><circle cx="22" cy="23" r="14" fill="#202020"/><circle cx="78" cy="23" r="14" fill="#202020"/><ellipse cx="36" cy="50" rx="11" ry="15" fill="#202020"/><ellipse cx="64" cy="50" rx="11" ry="15" fill="#202020"/><circle cx="38" cy="49" r="3" fill="white"/><circle cx="62" cy="49" r="3" fill="white"/><ellipse cx="50" cy="69" rx="7" ry="5" fill="#202020"/></>,

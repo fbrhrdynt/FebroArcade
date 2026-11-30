@@ -82,7 +82,7 @@ const arabicChoices=arabic.map((x,i)=>({id:x,label:x,aliases:[arabicNames[i]]}))
 arabic.forEach((x,i)=>{
  const name=arabicNames[i];
  questions.push(seed('H01',i,`Mana huruf ${name}?`,arabicChoices,i,{spoken:`Cari huruf ${name}. ${name}.`,pronunciation:name,success:`Bagus! Ini huruf ${name}.`,hints:[`Cari bentuk ${name}. Lihat jumlah titik pada hurufnya.`,`Ini huruf ${name}. Pilih kartu bertanda bintang.`]}));
- questions.push(seed('H02',i,`Dengarkan: ${name}. Cari hurufnya!`,arabicChoices,i,{spoken:`Dengarkan. ${name}. Sekali lagi: ${name}.`,pronunciation:name,success:`Betul! ${name}.`,hints:[`Dengarkan nama ${name}. Perhatikan bentuk hurufnya.`,`Huruf ${name} ada di kartu berbintang.`]}));
+ questions.push(seed('H02',i,`Dengarkan: ${name}. Cari hurufnya!`,arabicChoices,i,{spoken:`Dengarkan. ${name}. Sekali lagi: ${name}.`,pronunciation:name,success:`Betul! Ini huruf ${name}.`,hints:[`Dengarkan nama ${name}. Perhatikan bentuk hurufnya.`,`Huruf ${name} ada di kartu berbintang.`]}));
 });
 words.forEach(([word],i)=>questions.push(seed('G02',i,`Di mana ${word}?`,wordChoices,i,{success:`Ketemu! Ini ${word}. Yuk, cari benda lainnya.`})));
 // Gambar pilihan hewan & makanan dibuat di Art.tsx, tidak bergantung CDN.
@@ -108,9 +108,9 @@ export const animalFoods:[string,string,string][]=[
  ['gajah','elephant','daun'],['burung pipit','bird','biji-bijian'],
  ['kucing','cat','ikan'],['singa','lion','daging'],['anjing','dog','daging'],
  ['kupu-kupu','butterfly','nektar'],['bebek','duck','serangga'],
- ['kura-kura darat','turtle','sayuran'],['ulat','worm','daun'],
+ ['kura-kura darat','turtle','sayuran'],['ulat','caterpillar','daun'],
  ['panda','panda','bambu'],['monyet','monkey','pisang'],
- ['ayam','chicken','biji-bijian'],['burung pelatuk','bird','serangga'],
+ ['ayam','chicken','biji-bijian'],['burung pelatuk','woodpecker','serangga'],
 ];
 animalFoods.forEach(([animal,art,food],i)=>{
  const answerIndex=foodCards.findIndex(f=>f.id===food);
