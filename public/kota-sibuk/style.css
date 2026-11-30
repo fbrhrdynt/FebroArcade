@@ -1,0 +1,9 @@
+html,body{margin:0;height:100%;overflow:hidden;background:#7FD0FF;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+canvas{display:block;width:100vw;height:100vh;touch-action:none}
+#loading,#rotate{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#7FD0FF;color:#2b2540;font:800 28px "Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif;text-align:center}
+#rotate{display:none;z-index:5;background:#2e2845;color:#fff}
+.phone{width:84px;height:150px;border:8px solid #fff;border-radius:22px;animation:turn 2s ease-in-out infinite}
+@keyframes turn{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+.ld-car{width:90px;height:44px;border-radius:14px;background:#F2524A;border:6px solid #2b2540;animation:bob .5s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-10px)}}
+@media (orientation:portrait) and (max-width:820px){#rotate{display:flex}}
