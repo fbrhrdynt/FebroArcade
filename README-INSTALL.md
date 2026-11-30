@@ -1,57 +1,81 @@
-# Febro Arcade v1.2 — Neon Snake & Orbit Run
+# Hoof Hustle — Febro Arcade
 
-4 game yang bisa dimainkan:
-- https://play.febro.id/ — Dashboard
-- https://play.febro.id/skyhop/ — SKYHOP
-- https://play.febro.id/GhaffiLand/ — GhaffiLand
-- https://play.febro.id/snake/ — Neon Snake
-- https://play.febro.id/orbit-run/ — Orbit Run
+Game browser original terinspirasi mekanik kontrol kaki terpisah pada Clip-Clop Horse (tsuyatt.com). **Tidak menggunakan source, model kuda, logo, atau aset dari game referensi.**
 
-## Patch yang aman untuk VPS yang sudah berjalan
-
-File `febro-arcade-update-snake-orbit.zip` hanya berisi:
+## Isi paket
 
 ```
-index.html
-assets/app.js
-assets/style.css
-assets/minigame.css
-snake/index.html
-snake/game.js
-orbit-run/index.html
-orbit-run/game.js
+public/hoof-hustle/
+    index.html
+    style.css
+    game.js
+    cover.webp
+    icon.svg
+scripts/add-hoof-hustle-card.py
+README-INSTALL.md
 ```
 
-Tidak mengubah `skyhop/`, `GhaffiLand/`, Nginx, SSL, dan aplikasi lain. Semua halaman game statis tanpa backend, DB, npm, PM2, atau Docker.
+- 100% HTML5 Canvas, CSS, dan JavaScript native.
+- Kontrol Q/W/O/P untuk kaki kiri belakang/kanan belakang/kiri depan/kanan depan.
+- Tahan tombol untuk mengangkat kaki, lepas untuk menendang dan maju; jatuh saat terlalu miring, tekan R atau tombol BANGUN.
+- Target 50 m, limit 90 detik, rekam waktu tercepat dan jarak terjauh menggunakan LocalStorage.
+- Header Febro Arcade selalu terlihat, layar tidak ikut scroll pada HP/laptop, kontrol sentuh.
+- Tidak membutuhkan npm, Node.js, PM2, backend, database, atau Docker.
 
-1. Upload ZIP via WinSCP ke `/opt/play/febro-arcade-update-snake-orbit.zip`.
-2. SSH dan jalankan:
+## Instalasi VPS Ubuntu + Nginx
+
+**Syarat:** Struktur Febro Arcade unified v1.5 yang melayani `root /opt/play/public;`.
+
+1. Upload `hoof-hustle-febro-arcade-v1.0.zip` memakai WinSCP ke `/home/ubuntu/`.
+2. Di PuTTY:
+
+```bash
+cd /home/ubuntu
+unzip -l hoof-hustle-febro-arcade-v1.0.zip
+sudo unzip -o hoof-hustle-febro-arcade-v1.0.zip -d /opt/play
+sudo chown -R ubuntu:ubuntu /opt/play/public/hoof-hustle
+sudo find /opt/play/public/hoof-hustle -type d -exec chmod 755 {} \;
+sudo find /opt/play/public/hoof-hustle -type f -exec chmod 644 {} \;
+```
+
+3. Pastikan halaman dapat dibuka:
+
+```bash
+curl -I https://play.febro.id/hoof-hustle/
+```
+
+4. (Opsional) Tambahkan kartu ke dashboard secara aman, setelah game terpasang:
+
+```bash
+python3 /opt/play/scripts/add-hoof-hustle-card.py
+python3 /opt/play/scripts/add-hoof-hustle-card.py --apply
+```
+
+Skrip akan memeriksa format dashboard, membuat backup HTML di `/opt/play/backups/`, dan hanya menambah kartu pada katalog. Jika struktur sudah berubah atau game sudah ada, skrip berhenti secara aman. Tidak menyentuh backend, GhaffiLand, atau database.
+
+5. Reload Nginx **tidak wajib** untuk file statis baru. Untuk validasi: `sudo nginx -t`.
+
+## GitHub
 
 ```bash
 cd /opt/play
-sudo apt-get install -y unzip
-cp -a index.html "index.html.bak-$(date +%Y%m%d-%H%M%S)"
-cp -a assets/app.js "assets/app.js.bak-$(date +%Y%m%d-%H%M%S)"
-cp -a assets/style.css "assets/style.css.bak-$(date +%Y%m%d-%H%M%S)"
-unzip -o febro-arcade-update-snake-orbit.zip
-rm -f febro-arcade-update-snake-orbit.zip
-sudo find /opt/play/snake /opt/play/orbit-run -type d -exec chmod 755 {} \;
-sudo find /opt/play/snake /opt/play/orbit-run -type f -exec chmod 644 {} \;
-sudo nginx -t && sudo systemctl reload nginx
+git status --short
+git add public/hoof-hustle scripts/add-hoof-hustle-card.py public/index.html
+git diff --cached --check
+git commit -m "Add Hoof Hustle browser game"
+git push origin main
 ```
 
-3. Tes:
+**Jangan commit** folder `storage/`, `backups/`, file `.env`, maupun private key. Pastikan `.gitignore` tetap melindunginya.
 
-```bash
-curl -I https://play.febro.id/
-curl -I https://play.febro.id/snake/
-curl -I https://play.febro.id/orbit-run/
-```
+## Cara bermain
 
-Untuk konfigurasi Nginx yang memakai `root /opt/play;` dan `try_files $uri $uri/ =404;`, rute baru otomatis bisa diakses tanpa mengubah file konfigurasi.
+- PC: tahan lalu lepas `Q` (kaki kiri belakang), `W` (kanan belakang), `O` (kiri depan), `P` (kanan depan).
+- HP: tekan dan tahan tombol warna lalu lepas. Coba pasangan diagonal `Q + P`, lepas, lalu `W + O`.
+- `R` untuk bangun setelah jatuh; `Space` untuk mulai, jeda, atau lanjut.
+- Tombol `Home/Close` kembali ke dashboard.
+- Suara bisa dinonaktifkan. Native fullscreen tidak selalu didukung Safari iPhone, tetapi layout tetap mengikuti viewport.
 
-Browser menyimpan skor terbaik Neon Snake dan jarak terjauh Orbit Run di LocalStorage perangkat yang sama. Kontrol: tombol sentuh/swipe untuk HP, keyboard arrow/AWSD untuk desktop; Space/P untuk pause. Suara default OFF, bisa diaktifkan.
+## Leaderboard
 
-## Full package
-
-`febro-arcade-full-v1.2.zip` berisi semua file versi dasar + dua game baru, termasuk SKYHOP, GhaffiLand dan sampel Nginx. Gunakan hanya bila perlu pasang dari awal. Jangan overwrite konfigurasi Nginx live dengan sampel.
+Versi MVP ini **hanya punya rekor lokal**. Tidak otomatis menulis ke API leaderboard global yang saat ini hanya mendukung game tertentu. Untuk menambah leaderboard global Hoof Hustle, perlu update skema skor backend secara terpisah dan validasi run yang lebih ketat.

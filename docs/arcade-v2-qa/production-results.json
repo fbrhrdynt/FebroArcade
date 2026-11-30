@@ -1,0 +1,119 @@
+{
+  "checkedAt": "2026-10-25T10:17:30.072Z",
+  "checks": [
+    {
+      "route": "/",
+      "status": 200
+    },
+    {
+      "route": "/leaderboard/",
+      "status": 200
+    },
+    {
+      "route": "/profile/",
+      "status": 200
+    },
+    {
+      "route": "/passport/",
+      "status": 200
+    },
+    {
+      "route": "/achievements/",
+      "status": 200
+    },
+    {
+      "route": "/challenges/",
+      "status": 200
+    },
+    {
+      "route": "/multiplayer/",
+      "status": 200
+    },
+    {
+      "route": "/admin/",
+      "status": 200
+    },
+    {
+      "route": "/skyhop/",
+      "status": 200
+    },
+    {
+      "route": "/snake/",
+      "status": 200
+    },
+    {
+      "route": "/orbit-run/",
+      "status": 200
+    },
+    {
+      "route": "/tribeworld/",
+      "status": 200
+    },
+    {
+      "route": "/hoof-hustle/",
+      "status": 200
+    },
+    {
+      "route": "/octo-ascent/",
+      "status": 200
+    },
+    {
+      "route": "/GhaffiLand/",
+      "status": 200
+    },
+    {
+      "route": "/tower-stack/",
+      "status": 200
+    },
+    {
+      "route": "/2048-remix/",
+      "status": 200
+    },
+    {
+      "route": "/fruit-merge/",
+      "status": 200
+    },
+    {
+      "route": "/pixel-runner/",
+      "status": 200
+    },
+    {
+      "route": "/memory-flip/",
+      "status": 200
+    },
+    {
+      "route": "/color-rush/",
+      "status": 200
+    },
+    {
+      "route": "/typing-sprint/",
+      "status": 200
+    },
+    {
+      "route": "/reaction-test/",
+      "status": 200
+    },
+    {
+      "route": "/assets/arcade-api.js",
+      "status": 200,
+      "mime": "application/javascript; charset=utf-8"
+    },
+    {
+      "route": "/assets/arcade-engine.js",
+      "status": 200,
+      "mime": "application/javascript; charset=utf-8"
+    },
+    {
+      "route": "/arcade-sw.js",
+      "status": 200,
+      "mime": "application/javascript; charset=utf-8"
+    },
+    {
+      "offlineHomepage": true,
+      "offlineMemoryGameplay": true,
+      "pwaControlled": true
+    }
+  ],
+  "ghaffilandPublicHashes": 28,
+  "browserErrors": []
+}

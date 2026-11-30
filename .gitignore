@@ -19,3 +19,8 @@ node_modules/
 *.bak
 *.bak-*
 __pycache__/
+
+# Isolated upgrade builds, copies of private databases, and QA captures
+/.arcade-v2/
+
+/.arcade-v3/

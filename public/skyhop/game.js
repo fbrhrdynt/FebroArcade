@@ -601,27 +601,13 @@
 
   function drawHero() {
     if (hero.invulnerability > 0 && Math.floor(hero.invulnerability * 15) % 2 === 0) return;
-    context.save();
-    context.translate(Math.round(hero.x + hero.w / 2), Math.round(hero.y));
-    context.scale(hero.facing, 1);
-    const stride = hero.onGround && Math.abs(hero.vx) > 5 ? Math.sin(hero.step) * 3 : 0;
-    rect(-7, 20 + stride, 6, 5, '#232436');
-    rect(2, 20 - stride, 6, 5, '#232436');
-    rect(-7, 18 + stride, 5, 5, '#4c6288');
-    rect(2, 18 - stride, 5, 5, '#4c6288');
-    rect(-10, 11, 5, 12, '#6b483e');
-    rect(-9, 12, 4, 9, '#ffb34a');
-    rect(-6, 11, 12, 10, '#274e86');
-    rect(-4, 12, 9, 7, '#378fd1');
-    rect(4, 13, 4, 8, '#db8e64');
-    rect(-7, 1, 14, 12, '#3f2933');
-    rect(-5, 4, 12, 9, '#ecad76');
-    rect(-7, -2, 13, 8, '#39282d');
-    rect(-5, -4, 7, 4, '#3b2a33');
-    rect(3, -2, 5, 6, '#39282d');
-    rect(4, 7, 2, 3, '#20202e');
-    rect(8, 10, 3, 5, '#df936c');
-    context.restore();
+    context.save();context.translate(Math.round(hero.x+hero.w/2),Math.round(hero.y));context.scale(hero.facing,1);
+    const stride=hero.onGround&&Math.abs(hero.vx)>5?Math.sin(hero.step)*2:0;
+    function oval(x,y,rx,ry,color){context.fillStyle=color;context.beginPath();context.ellipse(x,y,rx,ry,0,0,Math.PI*2);context.fill();}
+    oval(-5,22+stride,5,3,'#514978');oval(5,22-stride,5,3,'#514978');
+    const g=context.createLinearGradient(-9,0,9,22);g.addColorStop(0,'#dfcaff');g.addColorStop(1,'#7663b4');oval(0,13,10,11,g);
+    oval(-5,-1,2.4,6,'#b9a2e4');oval(5,-1,2.4,6,'#c7b6ef');oval(0,6,9,8,g);
+    context.fillStyle='#34304d';context.beginPath();context.roundRect(-6,3,14,7,3);context.fill();oval(1,6,1.4,2,'#abf0e8');oval(5,6,1.4,2,'#abf0e8');oval(8,14,3,4,'#cebaed');context.fillStyle='#9be4db';context.fillRect(-3,15,6,2);context.restore();
   }
 
   function draw() {

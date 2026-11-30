@@ -1,0 +1,83 @@
+{
+  "results": [
+    {
+      "game": "tower-stack",
+      "render": true,
+      "startPauseResume": true,
+      "input": true
+    },
+    {
+      "game": "2048-remix",
+      "render": true,
+      "startPauseResume": true,
+      "input": true
+    },
+    {
+      "game": "fruit-merge",
+      "render": true,
+      "startPauseResume": true,
+      "input": true
+    },
+    {
+      "game": "pixel-runner",
+      "render": true,
+      "startPauseResume": true,
+      "input": true
+    },
+    {
+      "game": "memory-flip",
+      "render": true,
+      "startPauseResume": true,
+      "input": true
+    },
+    {
+      "game": "color-rush",
+      "render": true,
+      "startPauseResume": true,
+      "input": true
+    },
+    {
+      "game": "typing-sprint",
+      "render": true,
+      "startPauseResume": true,
+      "input": true
+    },
+    {
+      "game": "reaction-test",
+      "render": true,
+      "startPauseResume": true,
+      "input": true
+    },
+    {
+      "width": 375,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "width": 430,
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "catalogSearchAndFavorites": true
+    },
+    {
+      "passportPng": true
+    }
+  ],
+  "errors": []
+}

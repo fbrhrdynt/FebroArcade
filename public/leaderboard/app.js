@@ -1,7 +1,7 @@
 (() => {
  'use strict';
  const $=id=>document.getElementById(id);
- const games={snake:{modes:[['classic','Classic'],['chill','Chill'],['turbo','Turbo']],unit:'pts'},orbit:{modes:[['standard','Standard']],unit:'m'},skyhop:{modes:[['world-1','World 1'],['world-2','World 2'],['world-3','World 3']],unit:'koin'},hoof:{modes:[['race50','50 Meter']],unit:'ms'},octopus:{modes:[['climb8','8 Meter']],unit:'ms'}};
+ const games={snake:{modes:[['classic','Classic'],['chill','Chill'],['turbo','Turbo']],unit:'pts'},orbit:{modes:[['standard','Standard']],unit:'m'},skyhop:{modes:[['world-1','World 1'],['world-2','World 2'],['world-3','World 3']],unit:'koin'},hoof:{modes:[['sandbox','Jarak terjauh']],unit:'cm'},octopus:{modes:[['freeclimb','Panjat santai']],unit:'cm'}};
  const url=new URL(window.location.href);
  let game=games[url.searchParams.get('game')]?url.searchParams.get('game'):'snake';
  let mode=url.searchParams.get('mode');
@@ -13,7 +13,7 @@
   document.querySelectorAll('[data-game]').forEach(b=>{const on=b.dataset.game===game;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});
  }
  function syncUrl(){const u=new URL(location.href);u.searchParams.set('game',game);u.searchParams.set('mode',mode);if(location.protocol==='http:'||location.protocol==='https:')history.replaceState(null,'',u.pathname+u.search);}
- function formatScore(n){return games[game].unit==='ms'?(n/1000).toFixed(2)+' s':n.toLocaleString('id-ID')+(game==='orbit'?' m':'');}
+ function formatScore(n){return games[game].unit==='ms'?(n/1000).toFixed(2)+' s':games[game].unit==='cm'?(n/100).toLocaleString('id-ID',{maximumFractionDigits:1,minimumFractionDigits:1})+' m':n.toLocaleString('id-ID')+(game==='orbit'?' m':'');}
  function placeholder(msg){const tr=document.createElement('tr');const td=safeNode('td',msg,'empty');td.colSpan=4;tr.appendChild(td);$('board').replaceChildren(tr);}
  async function refresh(){const seq=++loadSeq;syncUrl();$('refresh').disabled=true;$('boardStatus').textContent='Memuat peringkat terbaru...';placeholder('Sedang mengambil skor...');
   try{

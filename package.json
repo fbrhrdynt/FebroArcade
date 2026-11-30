@@ -1,0 +1,24 @@
+{
+  "name": "febro-arcade",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-v3.mjs",
+    "typecheck": "tsc --allowJs --checkJs --noEmit --target es2023 --module nodenext public/assets/arcade-engine.js",
+    "test": "node scripts/test-v3.mjs",
+    "verify:production": "node tests/arcade-v3/production.mjs",
+    "verify:preservation": "python3 tests/arcade-v3/preservation.py",
+    "test:unit": "node scripts/test-v3.mjs unit",
+    "test:browser": "node scripts/test-v3.mjs browser",
+    "test:multiplayer": "node scripts/test-v3.mjs multi",
+    "test:fallback": "node scripts/test-v3.mjs fallback"
+  },
+  "devDependencies": {
+    "playwright": "1.64.0",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

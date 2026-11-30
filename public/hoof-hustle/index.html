@@ -1,57 +1,8 @@
-<!doctype html>
-<html lang="id">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-  <meta name="theme-color" content="#161d28">
-  <meta name="description" content="Hoof Hustle, game kuda kocak dengan empat tombol. Seimbangkan langkah dan raih finis 50 meter.">
-  <title>Hoof Hustle — Febro Arcade</title>
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=1">
-</head>
-<body>
-<div class="shell" id="app">
-  <header class="topbar">
-    <div class="crumb"><a href="/" class="brand" aria-label="Febro Arcade beranda"><span class="brand-symbol">✳</span> FEBRO<span>ARCADE</span><b>.</b></a><span class="slash">/</span><span class="game-name">HOOF HUSTLE</span></div>
-    <div class="nav-actions"><button class="nav-btn icon-only" id="soundBtn" aria-label="Matikan suara" title="Suara">♪</button><button class="nav-btn icon-only" id="fullscreenBtn" title="Layar penuh" aria-label="Layar penuh">⛶</button><a href="/" class="nav-btn home-btn">⌂ <span>Home</span></a><a href="/" class="nav-btn close-btn" aria-label="Tutup game" title="Tutup game">✕</a></div>
-  </header>
-  <main class="main">
-    <section class="arena" aria-label="Lintasan Hoof Hustle">
-      <canvas id="gameCanvas" aria-label="Lintasan kuda kartun" role="img"></canvas>
-      <div class="hud" aria-live="off">
-        <div class="stat"><span class="stat-caption">JARAK</span><strong id="distLabel">0,0 <small>/ 50 m</small></strong></div>
-        <div class="stat"><span class="stat-caption">WAKTU</span><strong id="timeLabel">90,0 <small>s</small></strong></div>
-        <div class="stat"><span class="stat-caption">TERJATUH</span><strong id="fallsLabel">0</strong></div>
-      </div>
-      <div class="progress" aria-label="Progres ke garis finis"><div class="progress-fill" id="progressFill"></div><span class="progress-end">⚑</span></div>
-      <div class="toast" id="toast" role="status" aria-live="polite"></div>
-      <div class="screen" id="screen" aria-live="polite">
-        <div class="modal" id="modal">
-          <span class="eyebrow" id="modalEyebrow">✦ A TINY HORSE CHALLENGE</span>
-          <h1 id="modalTitle">HOOF<br><em>HUSTLE!</em></h1>
-          <p id="modalDesc">Empat kaki. Empat tombol. Satu tujuan: bawa si kuda kocak ke garis finis tanpa kebanyakan jatuh.</p>
-          <div class="how-to" id="howTo"><span><b class="dot pink"></b> Q · Kiri belakang</span><span><b class="dot yellow"></b> W · Kanan belakang</span><span><b class="dot blue"></b> O · Kiri depan</span><span><b class="dot green"></b> P · Kanan depan</span></div>
-          <div class="modal-tip" id="modalTip"><b>CARA MAIN</b> Tahan tombol untuk mengangkat kaki, lalu <strong>lepas</strong> untuk menendang tanah. Coba gerakkan dua kaki diagonal bergantian.</div>
-          <div class="modal-actions"><button class="primary-btn" id="startBtn">MULAI BERLARI <span>↗</span></button><button class="quiet-btn" id="helpBtn">CARA MAIN</button></div>
-          <div class="record" id="recordLabel">REKOR LOKAL · BELUM ADA</div><div class="record" id="onlineScoreStatus" role="status" aria-live="polite"></div><a class="record" href="/leaderboard/?game=hoof&mode=race50" style="display:block;text-decoration:underline">🏆 LIHAT LEADERBOARD GLOBAL</a>
-        </div>
-      </div>
-      <button class="rise-btn" id="riseBtn" hidden>↻ BANGUN LAGI <span>(R)</span></button>
-      <button class="pause-chip" id="pauseBtn" hidden title="Jeda atau lanjutkan">Ⅱ <span>JEDA</span></button>
-    </section>
-    <section class="control-deck" aria-label="Kontrol empat kaki kuda">
-      <div class="control-caption"><div class="caption-title">KENDALIKAN <strong>4 KAKI</strong> <span>· TAHAN &amp; LEPAS</span></div><div class="deck-tip">Coba <b>Q + P</b> lalu <b>W + O</b> <span>↔</span> <button id="resetBtn" title="Mulai ulang permainan">↻ RESTART</button></div></div>
-      <div class="pads">
-        <button class="pad pad-pink" data-leg="0" aria-label="Kaki kiri belakang Q"><span class="pad-key">Q</span><span class="pad-description">KIRI<br>BELAKANG</span><span class="pad-indicator"></span></button>
-        <button class="pad pad-yellow" data-leg="1" aria-label="Kaki kanan belakang W"><span class="pad-key">W</span><span class="pad-description">KANAN<br>BELAKANG</span><span class="pad-indicator"></span></button>
-        <button class="pad pad-blue" data-leg="2" aria-label="Kaki kiri depan O"><span class="pad-key">O</span><span class="pad-description">KIRI<br>DEPAN</span><span class="pad-indicator"></span></button>
-        <button class="pad pad-green" data-leg="3" aria-label="Kaki kanan depan P"><span class="pad-key">P</span><span class="pad-description">KANAN<br>DEPAN</span><span class="pad-indicator"></span></button>
-      </div>
-    </section>
-  </main>
-</div>
-<script src="/assets/leaderboard-client.js?v=16" defer></script>
-<script src="/assets/player-name.js?v=16" defer></script>
-<script src="game.js?v=16" defer></script>
-</body>
-</html>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#fffdf8"><meta name="description" content="Hoof Hustle: kuda kocak empat kaki dengan fisika jatuh. Game santai untuk Febro Arcade."><title>Hoof Hustle — Febro Arcade</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css?v=17"><link rel="stylesheet" href="/assets/arcade-v3.css?v=3"><link rel="manifest" href="/arcade-manifest.json"><link rel="apple-touch-icon" href="/assets/arcade-icon-180.png"><link rel="stylesheet" href="/assets/sandbox-v3.css?v=3"><link rel="stylesheet" href="/assets/legacy-v3.css?v=3"></head><body>
+<div class="app"><header class="topbar"><div class="brand"><a href="/" aria-label="Febro Arcade">✳ FEBRO<span>ARCADE</span>.</a><i>/</i><b>HOOF HUSTLE</b></div><nav><button id="soundBtn" title="Suara">♫</button><button id="fullscreenBtn" title="Layar penuh">⛶</button><a href="/" class="home">⌂ <span>HOME</span></a><a class="close" href="/" aria-label="Tutup game">✕</a></nav></header>
+<main class="play"><section class="stage"><canvas id="gameCanvas" role="img" aria-label="Kuda di padang rumput, empat kaki digerakkan secara mandiri"></canvas>
+<div class="hud"><div class="stat mainstat"><span class="led">●</span><span class="statname">HORSE</span><div class="statbody"><small>JARAK</small><strong id="distLabel">0,0 <em>m</em></strong></div></div><div class="stat minstat"><small>JATUH</small><strong id="fallsLabel">0</strong></div><div class="stat minstat"><small>REKOR</small><strong id="bestLabel">0,0 <em>m</em></strong></div></div>
+<div class="bubble" id="hint">Tahan untuk mengayunkan kaki ke depan. Lepas untuk menendang tanah!</div><div class="oops" id="oops" hidden>OOPS!!<small>Kudanya jatuh!</small></div><button id="riseBtn" class="rise" hidden>↻ BANGUN LAGI</button><button class="pause" id="pauseBtn" hidden>Ⅱ JEDA</button><div class="toast" id="toast"></div>
+<div class="overlay" id="screen"><div class="modal"><div class="eyebrow">✦ FEBRO ARCADE · SILLY PHYSICS</div><h1 id="modalTitle">HOOF<br><em>HUSTLE!</em></h1><p id="modalDesc">Empat tombol, empat kaki, satu kuda yang susah diajak kerja sama. Jalan, oleng, jatuh, bangun, ulangi!</p><div class="help"><b>CARA MAIN</b><span>1 · <strong>TAHAN</strong> tombol untuk mengayunkan satu kaki.</span><span>2 · <strong>LEPAS</strong> untuk menapakkan kaki &amp; mendorong tubuh.</span><span>3 · Jangan mengangkat semua kaki: kuda bisa terjungkal!</span></div><button id="startBtn" class="playbtn">▶ AYO JALAN!</button><span class="sub">Tidak ada balapan · Main sesuka hati</span></div></div>
+</section><section class="controls"><div class="control-title"><span>KENDALIKAN EMPAT KAKI <b>· TAHAN + LEPAS</b></span><button id="resetBtn">↻ RESET</button></div><div class="pads"><button class="pad orange" data-leg="0"><kbd>Q</kbd><span>Kiri<br><b>belakang</b></span></button><button class="pad green" data-leg="1"><kbd>W</kbd><span>Kanan<br><b>belakang</b></span></button><button class="pad pink" data-leg="2"><kbd>O</kbd><span>Kiri<br><b>depan</b></span></button><button class="pad blue" data-leg="3"><kbd>P</kbd><span>Kanan<br><b>depan</b></span></button></div></section></main></div>
+<script src="/assets/leaderboard-client.js?v=16" defer></script><script src="/assets/player-name.js?v=16" defer></script><script src="game.js?v=3" defer></script><script type="module" src="/assets/sandbox-3d.js?v=3"></script></body></html>

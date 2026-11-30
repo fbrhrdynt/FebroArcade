@@ -1,0 +1,24 @@
+{
+  "players": {
+    "preserved": 14,
+    "current": 17
+  },
+  "runs": {
+    "preserved": 12,
+    "current": 12
+  },
+  "bests": {
+    "preserved": 11,
+    "current": 11
+  },
+  "sessions": {
+    "preserved": 29,
+    "current": 29
+  },
+  "integrity": "ok",
+  "foreignKeyErrors": [],
+  "existingGameMechanicsUnchanged": true,
+  "ghaffilandCardUnchanged": true,
+  "ghaffilandFileHashes": 93,
+  "tribeworldDataUnchanged": true
+}

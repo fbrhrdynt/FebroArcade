@@ -1,4 +1,5 @@
 import http from 'node:http';
+import {install} from './v2.mjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,9 +39,9 @@ const upsertBestTime = db.prepare(`INSERT INTO bests(player_id,game,mode,score,a
  ON CONFLICT(player_id,game,mode) DO UPDATE SET score=excluded.score, achieved_ms=excluded.achieved_ms WHERE excluded.score<bests.score`);
 const countRunToday = db.prepare('SELECT COUNT(*) AS n FROM runs WHERE player_id=? AND finished_ms>=?');
 
-const GAME_MODES={snake:['chill','classic','turbo'],orbit:['standard'],skyhop:['world-1','world-2','world-3'],hoof:['race50'],octopus:['climb8']};
+const GAME_MODES={snake:['chill','classic','turbo'],orbit:['standard'],skyhop:['world-1','world-2','world-3'],hoof:['sandbox','race50'],octopus:['freeclimb','climb8']};
 const GAME_LABEL={snake:'Neon Snake',orbit:'Orbit Run',skyhop:'SKYHOP',hoof:'Hoof Hustle',octopus:'Octo Ascent'};
-const timeGame = game => game === 'hoof' || game === 'octopus';
+const timeGame = (game,mode) => (game === 'hoof' && mode === 'race50') || (game === 'octopus' && mode === 'climb8');
 const rate=new Map();
 function send(res,status,body,extra={}){
  res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...extra});
@@ -48,8 +49,9 @@ function send(res,status,body,extra={}){
 }
 function parseCookies(value='') {return Object.fromEntries(value.split(';').map(x=>x.trim().split('=').slice(0,2)).filter(a=>a.length===2));}
 function getPlayer(req,res){
+ const authenticated=v2.resolve(req);if(authenticated)return authenticated;
  const id = parseCookies(req.headers.cookie).fa_player;
- if(id && /^[a-f0-9]{32}$/.test(id)) {const p=findPlayer.get(id);if(p)return p;}
+ if(id && /^[a-f0-9]{32}$/.test(id)) {const p=findPlayer.get(id);if(p&&!v2.isRegistered(p.id))return p;}
  const token=crypto.randomBytes(16).toString('hex');
  const player={id:token,nickname:`Player ${token.slice(0,4).toUpperCase()}`,name_set:0};
  addPlayer.run(player.id,player.nickname,Date.now());
@@ -57,10 +59,10 @@ function getPlayer(req,res){
  return player;
 }
 function getIP(req) {const addr=req.socket.remoteAddress || '?';return (addr==='127.0.0.1'||addr==='::1') ? String(req.headers['x-real-ip']||addr).slice(0,64) : addr;}
-function checkRate(ip,weight){const now=Date.now();let item=rate.get(ip);if(!item || now-item.since>60_000)item={since:now,count:0};item.count+=weight;rate.set(ip,item);if(rate.size>3000)for(const [k,v] of rate)if(now-v.since>60_000)rate.delete(k);return item.count<=100;}
+function checkRate(ip,weight,limit=100){const now=Date.now();let item=rate.get(ip);if(!item || now-item.since>60_000)item={since:now,count:0};item.count+=weight;rate.set(ip,item);if(rate.size>3000)for(const [k,v] of rate)if(now-v.since>60_000)rate.delete(k);return item.count<=limit;}
 function validMode(game,mode){return !!GAME_MODES[game]?.includes(mode);}
 function readBody(req){return new Promise((resolve,reject)=>{
-  let buffer='',size=0; req.on('data',c=>{size+=c.length;if(size>4096){reject(new Error('Payload terlalu besar'));req.destroy();return;}buffer+=c;});
+  let buffer='',size=0; req.on('data',c=>{size+=c.length;if(size>(req.url?.startsWith('/api/leaderboard/v2/')?262144:4096)){reject(new Error('Payload terlalu besar'));req.destroy();return;}buffer+=c;});
   req.on('end',()=>{try{resolve(JSON.parse(buffer||'{}'));}catch{reject(new Error('JSON tidak valid'));}});req.on('error',reject);
  });}
 function cleanName(name){
@@ -82,38 +84,32 @@ function verifyScore(game,mode,score,seconds){
  } else if(game==='skyhop'){
   const max={'world-1':30,'world-2':36,'world-3':42}[mode];
   if(score>max || seconds<5)return 'Skor atau durasi world tidak valid';
- } else if(timeGame(game)) {
+ } else if(game==='hoof'&&mode==='sandbox') {
+  if(score>100000||score>Math.ceil(seconds*700)+160)return 'Jarak kuda melebihi batas permainan';
+ } else if(game==='octopus'&&mode==='freeclimb') {
+  if(score>50000||score>Math.ceil(seconds*180)+160)return 'Ketinggian melebihi batas permainan';
+ } else if(timeGame(game,mode)) {
   if(score < 4000 || score > 90000 || score > seconds*1000+1500) return 'Waktu finis tidak masuk akal';
  }
  return null;
 }
 function queryTop(game,mode,period,limit){
- if(period==='7d'){
-  const cutoff=Date.now()-7*86400_000;
-  const dir=timeGame(game)?'ASC':'DESC';
-  return db.prepare(`WITH ranked AS (
-      SELECT player_id, score, finished_ms AS achieved_ms,
-        ROW_NUMBER() OVER (PARTITION BY player_id ORDER BY score ${dir},finished_ms ASC) AS rn
-      FROM runs WHERE game=? AND mode=? AND finished_ms>=?
-    ) SELECT r.player_id,p.nickname,r.score,r.achieved_ms FROM ranked r
-      JOIN players p ON p.id=r.player_id WHERE r.rn=1
-      ORDER BY r.score ${dir},r.achieved_ms ASC LIMIT ?`).all(game,mode,cutoff,limit);
- }
- const dir=timeGame(game)?'ASC':'DESC';
- return db.prepare(`SELECT b.player_id,p.nickname,b.score,b.achieved_ms FROM bests b JOIN players p ON p.id=b.player_id
-    WHERE b.game=? AND b.mode=? ORDER BY b.score ${dir},b.achieved_ms ASC LIMIT ?`).all(game,mode,limit);
+ const cutoff=period==='all'?0:Date.now()-({'1d':1,'7d':7,'30d':30}[period]||7)*86400000;
+ const dir=timeGame(game,mode)?'ASC':'DESC';
+ return db.prepare(`WITH source AS (
+ SELECT player_id,game,mode,score,finished_ms achieved_ms FROM runs WHERE id NOT IN (SELECT run_id FROM v2_moderation WHERE status='excluded')
+ UNION ALL SELECT b.player_id,b.game,b.mode,b.score,b.achieved_ms FROM bests b WHERE NOT EXISTS(SELECT 1 FROM runs r WHERE r.player_id=b.player_id AND r.game=b.game AND r.mode=b.mode AND r.score=b.score)
+ ), ranked AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY player_id ORDER BY score ${dir},achieved_ms ASC) n FROM source WHERE game=? AND mode=? AND achieved_ms>=?)
+ SELECT r.player_id,p.nickname,r.score,r.achieved_ms FROM ranked r JOIN players p ON p.id=r.player_id WHERE n=1 ORDER BY score ${dir},achieved_ms ASC LIMIT ?`).all(game,mode,cutoff,limit);
 }
 function queryMyRank(playerId,game,mode,period){
- const dir=timeGame(game)?'ASC':'DESC';
- const data=period==='7d'
-  ? db.prepare(`WITH ranked AS (SELECT player_id,score,finished_ms,ROW_NUMBER() OVER (PARTITION BY player_id ORDER BY score ${dir},finished_ms ASC) AS rn FROM runs WHERE game=? AND mode=? AND finished_ms>=?) SELECT player_id,score FROM ranked WHERE rn=1 ORDER BY score ${dir},finished_ms ASC`).all(game,mode,Date.now()-7*86400_000)
-  : db.prepare(`SELECT player_id,score FROM bests WHERE game=? AND mode=? ORDER BY score ${dir},achieved_ms ASC`).all(game,mode);
- const idx=data.findIndex(r=>r.player_id===playerId);
+ const data=queryTop(game,mode,period,2147483647),idx=data.findIndex(r=>r.player_id===playerId);
  return idx<0?{rank:null,score:null}:{rank:idx+1,score:data[idx].score};
 }
+const v2=install(db,{send,getPlayer,readBody,cleanName,validateLegacy:verifyScore,origin:ORIGIN,prod:PROD});
 const server=http.createServer(async(req,res)=>{
  const ip=getIP(req);
- if(!checkRate(ip,req.method==='POST'?5:1))return send(res,429,{error:'Terlalu banyak permintaan; coba lagi nanti.'});
+ if(!checkRate(ip+(req.url.startsWith('/api/leaderboard/v2/room')?':rooms':''),req.method==='POST'?5:1,req.url.startsWith('/api/leaderboard/v2/room')?1200:300))return send(res,429,{error:'Terlalu banyak permintaan; coba lagi nanti.'});
  let u;try{u=new URL(req.url,ORIGIN);}catch{return send(res,400,{error:'URL invalid'});}
  if(!u.pathname.startsWith('/api/leaderboard/'))return send(res,404,{error:'Not found'});
  if(req.method==='GET' && u.pathname==='/api/leaderboard/health')return send(res,200,{status:'ok',service:'Febro Arcade Leaderboard',games:Object.keys(GAME_LABEL)});
@@ -124,14 +120,16 @@ const server=http.createServer(async(req,res)=>{
  }
  try{
   const player=getPlayer(req,res);
+  if(u.pathname.startsWith('/api/leaderboard/v2/'))return await v2.handle(req,res,u,player);
+  if(req.method==='POST'&&v2.isSuspended(player.id))return send(res,403,{error:'Player access is suspended'});
   if(req.method==='GET'&&u.pathname==='/api/leaderboard/me')return send(res,200,{id:player.id.slice(0,8),nickname:player.nickname,nameSet:!!player.name_set});
   if(req.method==='GET'&&['/api/leaderboard/top','/api/leaderboard/mine'].includes(u.pathname)){
-   const game=u.searchParams.get('game')||'snake',mode=u.searchParams.get('mode')||GAME_MODES[game]?.[0],period=u.searchParams.get('period')==='7d'?'7d':'all';
+   const game=u.searchParams.get('game')||'snake',mode=u.searchParams.get('mode')||GAME_MODES[game]?.[0],period=['1d','7d','30d'].includes(u.searchParams.get('period'))?u.searchParams.get('period'):'all';
    if(!validMode(game,mode))return send(res,400,{error:'Pilihan game/mode tidak valid'});
    if(u.pathname.endsWith('/mine'))return send(res,200,queryMyRank(player.id,game,mode,period));
    const limit=Math.min(50,Math.max(1,Number(u.searchParams.get('limit'))||20));
    const top=queryTop(game,mode,period,limit).map((r,i)=>({rank:i+1,nickname:r.nickname,score:r.score,isMe:r.player_id===player.id,achievedAt:new Date(r.achieved_ms).toISOString()}));
-   return send(res,200,{game,mode,period,unit:timeGame(game)?'ms':game==='orbit'?'m':game==='snake'?'pts':'koin',items:top});
+   return send(res,200,{game,mode,period,unit:timeGame(game,mode)?'ms':(game==='hoof'||game==='octopus')?'cm':game==='orbit'?'m':game==='snake'?'pts':'koin',items:top});
   }
   if(req.method!=='POST')return send(res,404,{error:'Rute tidak ditemukan'});
   const body=await readBody(req);
@@ -156,13 +154,15 @@ const server=http.createServer(async(req,res)=>{
    const now=Date.now(),seconds=(now-sess.created_ms)/1000;
    if(seconds>10800)return send(res,410,{error:'Ronde kedaluwarsa, mulai lagi'});
    const err=verifyScore(sess.game,sess.mode,body.score,seconds);
-   if(err)return send(res,422,{error:err});
+   if(err){v2.audit(player.id,runId,err);return send(res,422,{error:err});}
    if(countRunToday.get(player.id,now-86400_000).n>=200)return send(res,429,{error:'Batas harian tercapai'});
+   const previous=db.prepare('SELECT score FROM bests WHERE player_id=? AND game=? AND mode=?').get(player.id,sess.game,sess.mode);
    db.exec('BEGIN IMMEDIATE');
    try{const consumed=useSession.run(now,runId);
     if(consumed.changes!==1)throw new Error('Ronde telah dipakai');
     addRun.run(runId,player.id,sess.game,sess.mode,body.score,now);
-    (timeGame(sess.game)?upsertBestTime:upsertBestHigh).run(player.id,sess.game,sess.mode,body.score,now);
+    (timeGame(sess.game,sess.mode)?upsertBestTime:upsertBestHigh).run(player.id,sess.game,sess.mode,body.score,now);
+    v2.afterRun(player.id,runId,sess.game,body.score,!previous||(timeGame(sess.game,sess.mode)?body.score<previous.score:body.score>previous.score));
     db.exec('COMMIT');
    }catch(e){db.exec('ROLLBACK');throw e;}
    return send(res,201,{accepted:true,game:sess.game,mode:sess.mode,score:body.score,...queryMyRank(player.id,sess.game,sess.mode,'all')});

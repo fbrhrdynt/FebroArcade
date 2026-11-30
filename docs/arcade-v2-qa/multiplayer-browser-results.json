@@ -1,0 +1,45 @@
+{
+  "results": [
+    {
+      "game": "tic-tac-toe",
+      "twoBrowserTouch": true
+    },
+    {
+      "game": "connect-four",
+      "twoBrowserTouch": true
+    },
+    {
+      "game": "trivia-battle",
+      "twoBrowserTouch": true
+    },
+    {
+      "game": "multiplayer-snake",
+      "twoBrowserTouch": true
+    },
+    {
+      "width": 375,
+      "legacyCanvasAndOverflow": true
+    },
+    {
+      "width": 390,
+      "legacyCanvasAndOverflow": true
+    },
+    {
+      "width": 430,
+      "legacyCanvasAndOverflow": true
+    },
+    {
+      "width": 768,
+      "legacyCanvasAndOverflow": true
+    },
+    {
+      "width": 1024,
+      "legacyCanvasAndOverflow": true
+    },
+    {
+      "width": 1440,
+      "legacyCanvasAndOverflow": true
+    }
+  ],
+  "errors": []
+}
