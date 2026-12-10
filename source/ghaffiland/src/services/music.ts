@@ -9,8 +9,19 @@ export class SongPlayer {
   private t0 = 0; private spb = .5; private beats = 0; private pausedAt: number | null = null; private ended = false;
   onEnd?: () => void; private endTimer = 0;
 
-  play(song: Song, volume = .8) {
+  private static vocals = new Map<string, Promise<ArrayBuffer>>();
+  /** Fetches (once) the pre-rendered sung vocal of a song; the service worker keeps it for offline use. */
+  static vocalData(url: string) {
+    let p = SongPlayer.vocals.get(url);
+    if (!p) { p = fetch(url).then(r => { if (!r.ok) throw new Error('vocal ' + r.status); return r.arrayBuffer(); }); p.catch(() => SongPlayer.vocals.delete(url)); SongPlayer.vocals.set(url, p); }
+    return p;
+  }
+  private run = 0; private leadVol = 1;
+  /** Vocal files start PRE seconds before beat 0, so sung pick-up consonants land before the beat. */
+  static PRE = .3;
+  play(song: Song, volume = .8, vocalUrl?: string) {
     this.stop();
+    const run = ++this.run;
     const AC = window.AudioContext || (window as unknown as {webkitAudioContext: typeof AudioContext}).webkitAudioContext;
     if (!AC) return false;
     const ac = new AC(); this.ac = ac;
@@ -18,7 +29,20 @@ export class SongPlayer {
     // gentle compressor keeps the mix even on phone speakers
     const comp = ac.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3; master.connect(comp); comp.connect(ac.destination);
     this.spb = 60 / song.bpm; const tl = timeline(song); this.beats = tl.beats; this.ended = false;
-    const start = ac.currentTime + .35; this.t0 = start;
+    this.t0 = ac.currentTime + 60;  // lyrics wait until the music is scheduled
+    if (ac.state === 'suspended') ac.resume().catch(() => {});
+    if (!vocalUrl) { this.schedule(song, ac.currentTime + .35); return true; }
+    const begin = (buf: AudioBuffer | null) => {
+      if (run !== this.run || this.ac !== ac) return;
+      const start = ac.currentTime + .4;
+      if (buf) { const src = ac.createBufferSource(), g = ac.createGain(); g.gain.value = 1.15; src.buffer = buf; src.connect(g); g.connect(this.master!); src.start(start - SongPlayer.PRE); this.leadVol = .4; }
+      this.schedule(song, start);
+    };
+    SongPlayer.vocalData(vocalUrl).then(d => ac.decodeAudioData(d.slice(0))).then(begin, () => begin(null));
+    return true;
+  }
+  private schedule(song: Song, start: number) {
+    this.t0 = start;
     let beat = 0;
     song.verses.forEach(() => song.melody.forEach((line, li) => {
       let b = beat;
@@ -35,9 +59,9 @@ export class SongPlayer {
       });
       beat = b;
     }));
-    const total = (this.beats * this.spb + .6) * 1000;
-    this.endTimer = window.setTimeout(() => { this.ended = true; this.onEnd?.(); }, total + 350);
-    return true;
+    if (this.pausedAt !== null) return;  // resume() sets the end timer
+    const total = (start - this.ac!.currentTime + this.beats * this.spb + .6) * 1000;
+    this.endTimer = window.setTimeout(() => { this.ended = true; this.onEnd?.(); }, total);
   }
   /** Current position in beats (for lyrics); negative during the short count-in. */
   position() {
@@ -50,11 +74,12 @@ export class SongPlayer {
   pause() { if (this.ac && this.pausedAt === null) { this.pausedAt = this.ac.currentTime; this.ac.suspend(); window.clearTimeout(this.endTimer); } }
   resume() {
     if (!this.ac || this.pausedAt === null) return;
-    const left = (this.beats * this.spb + .6) - (this.pausedAt - this.t0);
+    const left = (this.beats * this.spb + .6) - (this.pausedAt - this.t0);  // seconds of song left
     this.pausedAt = null; this.ac.resume();
-    this.endTimer = window.setTimeout(() => { this.ended = true; this.onEnd?.(); }, Math.max(0, left * 1000) + 350);
+    this.endTimer = window.setTimeout(() => { this.ended = true; this.onEnd?.(); }, Math.max(0, left * 1000));
   }
   stop() {
+    this.run++; this.leadVol = 1;
     window.clearTimeout(this.endTimer);
     if (this.ac) { const ac = this.ac; this.ac = null; this.master?.disconnect(); ac.close().catch(() => {}); }
     this.pausedAt = null;
@@ -70,7 +95,7 @@ export class SongPlayer {
     // two partials + a bright music-box ping on top
     for (const [mult, type, vol] of [[1, 'triangle', .32], [2, 'sine', .1], [3, 'sine', .04]] as const) {
       const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f * mult;
-      this.env(g, at, vol, dur); o.connect(g); g.connect(this.master!); o.start(at); o.stop(at + dur + .3);
+      this.env(g, at, vol * this.leadVol, dur); o.connect(g); g.connect(this.master!); o.start(at); o.stop(at + dur + .3);
     }
   }
   private bass(f: number, at: number, dur: number) {

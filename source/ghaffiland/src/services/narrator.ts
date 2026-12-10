@@ -3,9 +3,11 @@ export type NarratorPreferences = {
   voiceSpeed: number;
   voiceId: string;
   voiceEn: string;
+  /** Ghaffi's own child voice (made on the GhaffiLand server, kept offline once heard). */
+  kidVoice: boolean;
 };
 export const narratorDefaults: NarratorPreferences = {
-  voiceStyle: 'clear', voiceSpeed: 1.05, voiceId: '', voiceEn: '',
+  voiceStyle: 'clear', voiceSpeed: 1.05, voiceId: '', voiceEn: '', kidVoice: true,
 };
 // Natural register and normal pace: do not imitate a child by pitching up a
 // slow adult voice. Browser TTS cannot directly control breathiness or gender.
@@ -16,6 +18,7 @@ let preferences: NarratorPreferences = { ...narratorDefaults };
 export function configureNarrator(next: NarratorPreferences) {
   preferences = { ...next, voiceStyle: 'clear' };
 }
+export const kidVoiceOn = () => preferences.kidVoice !== false;
 export function currentProfile() { return {...voiceProfiles.clear,rate:[0.65,0.75,0.85,0.95,1,1.05,1.15,1.25,1.35].includes(preferences.voiceSpeed)?preferences.voiceSpeed:1.05}; }
 export function voiceKey(voice: SpeechSynthesisVoice) {
   return voice.voiceURI || `${voice.lang}:${voice.name}`;

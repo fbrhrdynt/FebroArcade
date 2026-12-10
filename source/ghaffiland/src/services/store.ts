@@ -11,7 +11,7 @@ export function readStore():{settings:Settings;progress:Progress;failed:boolean}
  if([1,2,3,4].includes(s.level))settings.level=s.level;
  if([0.65,0.75,0.85,0.95,1,1.05,1.15,1.25,1.35].includes(s.voiceSpeed))settings.voiceSpeed=s.voiceSpeed;
  if([5,10,15].includes(s.minutes))settings.minutes=s.minutes;
- for(const k of ['narrator','avatar','motion','rewards','save','tv'] as const)if(typeof s[k]==='boolean')settings[k]=s[k];
+ for(const k of ['narrator','avatar','motion','rewards','save','tv','kidVoice'] as const)if(typeof s[k]==='boolean')settings[k]=s[k];
  // Retire both old styles and their voice overrides without losing progress.
  if(s.voiceStyle==='clear')for(const key of ['voiceId','voiceEn'] as const)if(typeof s[key]==='string'&&s[key].length<=500)settings[key]=s[key];
  if(s.mode==='short'||s.mode==='together')settings.mode=s.mode;

@@ -98,8 +98,8 @@ export const singalongs: Song[] = [
     {act: 'chicken', lines: ['Old MacDonald had a farm', 'E-I-E-I-O', 'And on his farm he had a chick', 'E-I-E-I-O', 'With a cluck cluck here, and a cluck cluck there', 'Here a cluck, there a cluck, everywhere a cluck cluck', 'Old MacDonald had a farm', 'E-I-E-I-O']},
   ]},
   {id: 'dayung-perahu', pair: 'boat', lang: 'id', title: 'Dayung Perahu', scene: 'boat', bpm: 100, melody: ROW, chords: ROW_CH, verses: [
-    {lines: ['Dayung, dayung perahu', 'Pelan di sungai biru', 'Riang, riang, riang, riang', 'Hatiku senang selalu']},
-    {lines: ['Dayung, dayung perahu', 'Lihat ikan berenang', 'Riang, riang, riang, riang', 'Bersama kita senang']},
+    {lines: ['Dayung, dayung perahu', 'Pelan di sungai biru', 'La la la, la la la, la la la, la la la', 'Hatiku senang selalu']},
+    {lines: ['Dayung, dayung perahu', 'Lihat ikan berenang', 'La la la, la la la, la la la, la la la', 'Bersama kita senang']},
   ]},
   {id: 'row-boat', pair: 'boat', lang: 'en', title: 'Row, Row, Row Your Boat', scene: 'boat', bpm: 100, melody: ROW, chords: ROW_CH, verses: [
     {lines: ['Row, row, row your boat', 'Gently down the stream', 'Merrily, merrily, merrily, merrily', 'Life is but a dream']},

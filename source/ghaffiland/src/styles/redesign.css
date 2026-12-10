@@ -440,3 +440,5 @@ header { border-bottom: 0; }
 .ss-lamb-walk { animation: ss-walk calc(var(--beat, .5s) * 16) ease-in-out infinite alternate; }
 @keyframes ss-walk { from { transform: translate(200px, 330px); } to { transform: translate(380px, 330px); } }
 @media (prefers-reduced-motion: reduce) { .ss *, .ghaffi.dancing .g-rig, .ghaffi.dancing .g-arm { animation: none !important; } }
+.sa-controls .sa-voice { width: auto; height: 48px; padding: 0 16px; border-radius: 999px; font-size: .95rem; background: rgba(255, 255, 255, .18); color: #fff; }
+.sa-controls .sa-voice.on { background: #ffd94a; color: #4a2e8e; }

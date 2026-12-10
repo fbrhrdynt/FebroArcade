@@ -32,12 +32,14 @@ export function SingAlongPlayer({songId, onChange}: {songId: string; onChange: (
   const root = useRef<HTMLElement>(null);
   useEffect(() => { root.current?.scrollIntoView({behavior: 'smooth', block: 'start'}); }, []);
 
-  const start = () => {
+  const [voice, setVoice] = useState(() => localStorage.getItem('ghaffi-sing-voice') !== 'off');
+  const start = (withVoice = voice) => {
     stopAll();
     const p = player.current ?? (player.current = new SongPlayer());
     p.onEnd = () => setState('end');
-    if (p.play(song)) setState('play'); else setState('end');
+    if (p.play(song, .8, withVoice ? `./assets/sing/${song.id}.mp3` : undefined)) setState('play'); else setState('end');
   };
+  const toggleVoice = () => { const v = !voice; setVoice(v); localStorage.setItem('ghaffi-sing-voice', v ? 'on' : 'off'); start(v); };
   // start on open and whenever the song changes (the tap that opened it unlocks audio)
   useEffect(() => { start(); return () => player.current?.stop(); }, [song.id]);
   useEffect(() => () => { player.current?.stop(); player.current = null; }, []);
@@ -83,7 +85,7 @@ export function SingAlongPlayer({songId, onChange}: {songId: string; onChange: (
     <div className="sa-stage">
       <SongScene scene={song.scene} act={verse.act} verse={row.verse} lang={song.lang} beatTick={ri}/>
       <div className="sa-ghaffi"><Ghaffi interactive={false} size="100%" className={state === 'play' && pos >= 0 ? 'dancing' : done ? 'r-cheer' : ''} label="Ghaffi menari"/></div>
-      {done && <div className="sa-end"><strong>Hore! Lagunya selesai 🎉</strong><div><button className="primary" onClick={start} autoFocus>↺ Lagi!</button><button onClick={() => step(1)}>Lagu berikutnya →</button></div></div>}
+      {done && <div className="sa-end"><strong>Hore! Lagunya selesai 🎉</strong><div><button className="primary" onClick={() => start()} autoFocus>↺ Lagi!</button><button onClick={() => step(1)}>Lagu berikutnya →</button></div></div>}
     </div>
     <div className="sa-lyrics" aria-live="off">
       <p className="sa-line" key={`${row.verse}-${row.line}`}>{words.map((w, i) => <span key={i} className={i < lit && pos >= 0 ? 'on' : ''}>{w} </span>)}</p>
@@ -92,9 +94,10 @@ export function SingAlongPlayer({songId, onChange}: {songId: string; onChange: (
     <div className="sa-controls">
       <button onClick={() => step(-1)} aria-label="Lagu sebelumnya">⏮</button>
       <button className="sa-main" onClick={toggle} aria-label={state === 'play' ? 'Jeda' : 'Putar'}>{state === 'play' ? '❚❚' : '▶'}</button>
-      <button onClick={start} aria-label="Ulang dari awal">↺</button>
+      <button onClick={() => start()} aria-label="Ulang dari awal">↺</button>
       <button onClick={() => step(1)} aria-label="Lagu berikutnya">⏭</button>
       <span className="sa-progress" aria-hidden="true"><i style={{width: `${Math.min(100, now / tl.beats * 100)}%`}}/></span>
+      <button className={`sa-voice ${voice ? 'on' : ''}`} onClick={toggleVoice} aria-pressed={voice}>🎤 {voice ? 'Ada yang nyanyi' : 'Musik saja'}</button>
       <span className="sa-verse">Bait {row.verse + 1}/{song.verses.length}</span>
     </div>
   </section>;
