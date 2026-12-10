@@ -33,7 +33,7 @@
   }
   function mount(){
     const bannerText = document.querySelector('.song-banner span > span:last-child');
-    if(bannerText && bannerText.textContent!=='Balonku, Bintang Kecil, Pelangi, dan lainnya →')bannerText.textContent='Balonku, Bintang Kecil, Pelangi, dan lainnya →';
+    if(bannerText && bannerText.textContent!=='Roda Bis, Pak Tani, Balonku, dan lainnya →')bannerText.textContent='Roda Bis, Pak Tani, Balonku, dan lainnya →';
     const footerVersion = document.querySelector('footer span:last-child');
     if(footerVersion && footerVersion.textContent?.includes('v0.3.0'))footerVersion.textContent='Trial keluarga · v0.4.0';
     const host=document.querySelector('.songbook');

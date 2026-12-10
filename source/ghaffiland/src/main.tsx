@@ -8,3 +8,5 @@ class Boundary extends React.Component<{children:React.ReactNode},{failed:boolea
  render(){return this.state.failed?<main><h1>Yuk, mulai lagi.</h1><p>Permainan terhenti. Muat ulang untuk kembali bermain.</p><button onClick={()=>location.reload()}>Buka kembali</button></main>:this.props.children;}
 }
 createRoot(document.getElementById('root')!).render(<Boundary><App/></Boundary>);
+// offline support after the first visit (production over https only; the dev server stays uncached)
+if(import.meta.env.PROD&&'serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});});
