@@ -5,7 +5,7 @@ export const PHOTOS=new Set(['cat','dog','bird','fish','cow','lion','rabbit','du
  'grass','leaves','seeds','meat','carrot','bamboo','insect','vegetable','worm']);
 /** Picture for a subject. `real` shows the photograph when there is one; menus and decorations keep the illustration. */
 export function Art({name,label,size=80,real=false}:{name:string;label?:string;size?:number;real?:boolean}){
- if(real&&PHOTOS.has(name))return <img className="photo-art" src={(globalThis as {__GHAFFI_MEDIA__?:Record<string,string>}).__GHAFFI_MEDIA__?.[`photo:${name}`]||`./photos/${name}.webp`} width={size} height={size} alt={label||''} aria-hidden={!label} loading="lazy" decoding="async" draggable={false}/>;
+ if(real&&PHOTOS.has(name))return <img className="photo-art" src={`./photos/${name}.webp`} width={size} height={size} alt={label||''} aria-hidden={!label} loading="lazy" decoding="async" draggable={false}/>;
  const eye=<><circle cx="39" cy="48" r="3" fill="#202020"/><circle cx="61" cy="48" r="3" fill="#202020"/></>;
  const smile=<path d="M43 62q7 7 14 0" fill="none"/>;
  const drawings:Record<string,ReactNode>={

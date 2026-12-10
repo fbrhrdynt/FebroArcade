@@ -3,7 +3,6 @@
 Status awal seluruh pemeriksaan perangkat: BELUM DIUJI. Tes otomatis DOM tidak mengubah status ini.
 
 ## Laptop
-- [ ] Buka HTML standalone di browser dengan JavaScript aktif; cek gambar dan 12 aktivitas.
 - [ ] Jalankan Vite pada localhost dan bandingkan dengan HTML.
 - [ ] Tab/Shift+Tab, Arrow Up/Down/Left/Right, Enter/Space bisa memainkan semua aktivitas.
 - [ ] Fokus kontras tidak hilang setelah memilih jawaban atau membuka pasangan kartu.

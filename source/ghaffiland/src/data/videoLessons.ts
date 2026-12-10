@@ -9,6 +9,5 @@ export function videoQuestion(lesson:number,scene:number){
 }
 export function videoLabel(id:string){return videoLessons.find(v=>v.id===id)?.title;}
 export function mediaUrl(id:string,ext:'mp4'|'jpg'){
- const embedded=(window as Window&{__GHAFFI_MEDIA__?:Record<string,string>}).__GHAFFI_MEDIA__;
- return embedded?.[`${id}.${ext}`]||`./videos/${id}.${ext}`;
+ return `./videos/${id}.${ext}`;
 }

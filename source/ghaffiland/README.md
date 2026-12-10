@@ -44,7 +44,7 @@ npm test
 npm run build
 ```
 
-Hasil Vite terdapat pada `dist/`, yang harus disajikan dengan Nginx. `package.json` memakai Node >=22.12.0. `npm run build` juga memperbarui HTML standalone. Untuk mengembangkan, `npm run dev`.
+Hasil Vite terdapat pada `dist/`, yang harus disajikan dengan Nginx. `package.json` memakai Node >=22.12.0. GhaffiLand berjalan online di play.febro.id/GhaffiLand; tidak ada lagi versi HTML offline satu-file. Untuk mengembangkan, `npm run dev`.
 
 **Catatan build versi pengiriman:** Sandbox perakitan saat ini tidak punya akses ke registry npm. Karena itu build siap-pasang di ZIP update dibuat dengan transpiler TypeScript lokal + runtime React yang diekstrak dari bundle sumber sebelumnya. Aplikasi diuji di Chromium dengan memuat skrip lokal, tetapi `npm run build` dan rangkaian Vitest baru **belum dapat dijalankan di sandbox ini**. Pada lingkungan dengan registry npm, jalankan `npm ci && npm test && npm run build` untuk pemeriksaan tipe dan build Vite reguler. File di `dist/` paket ini sudah dapat dipakai untuk update statis tanpa build.
 
