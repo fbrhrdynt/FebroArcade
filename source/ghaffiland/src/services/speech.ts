@@ -5,13 +5,15 @@ type VoiceWindow=Window & {SpeechRecognition?:new()=>Recognition;webkitSpeechRec
 let recognition:Recognition|null=null;let timer:ReturnType<typeof setTimeout>|undefined;
 export function capabilities(){const w=window as VoiceWindow;return {tts:'speechSynthesis' in window,mic:!!(w.SpeechRecognition||w.webkitSpeechRecognition)};}
 export function stopMic(){clearTimeout(timer);if(recognition){const r=recognition;recognition=null;r.onresult=null;r.onerror=null;r.onend=null;r.onstart=null;try{r.abort();}catch{/* already stopped */}}}
-export function stopAudio(){if('speechSynthesis' in window)window.speechSynthesis.cancel();}
+/** Lets the animated Ghaffi move his mouth while the narrator speaks. */
+export function talk(on:boolean){window.dispatchEvent(new CustomEvent('ghaffi:talk',{detail:on}));}
+export function stopAudio(){if('speechSynthesis' in window)window.speechSynthesis.cancel();talk(false);}
 export function stopAll(){stopMic();stopAudio();}
 export function speak(text:string,enabled:boolean,lang='id-ID',onStatus?:(s:string)=>void){
  stopAll();if(!enabled)return;if(!capabilities().tts){onStatus?.('Narasi tidak tersedia. Tetap bisa bermain lewat gambar.');return;}
  const synth=window.speechSynthesis;const voice=chooseVoice(synth.getVoices(),lang);
  if(!voice){onStatus?.(`Suara ${lang.startsWith('en')?'Inggris':'Indonesia'} tidak tersedia di browser ini. Gunakan pilihan sentuh, atau aktifkan voice di perangkat.`);return;}
- const msg=new SpeechSynthesisUtterance(text);msg.voice=voice;msg.lang=lang;const profile=currentProfile();msg.pitch=profile.pitch;msg.rate=profile.rate;msg.volume=profile.volume;msg.onstart=()=>onStatus?.('Sedang berbicara…');msg.onend=()=>onStatus?.('Narasi selesai.');msg.onerror=()=>onStatus?.('Narasi terhenti. Teks tetap tersedia.');synth.speak(msg);
+ const msg=new SpeechSynthesisUtterance(text);msg.voice=voice;msg.lang=lang;const profile=currentProfile();msg.pitch=profile.pitch;msg.rate=profile.rate;msg.volume=profile.volume;msg.onstart=()=>{talk(true);onStatus?.('Sedang berbicara…');};msg.onend=()=>{talk(false);onStatus?.('Narasi selesai.');};msg.onerror=()=>{talk(false);onStatus?.('Narasi terhenti. Teks tetap tersedia.');};synth.speak(msg);
 }
 export function listen(result:(s:string)=>void,status:(s:string)=>void,done:()=>void){
  stopAll();const w=window as VoiceWindow;const Constructor=w.SpeechRecognition||w.webkitSpeechRecognition;

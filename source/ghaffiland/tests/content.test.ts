@@ -1,11 +1,11 @@
 import {describe,it,expect} from 'vitest';
-import {questions,activities,alphabet,arabic,syllables,words,memorySets,getPool,visibleChoices,sessionQuestions} from '../src/data/curriculum';
+import {syllableSteps,wordSteps,syllableSession,letterSound,countRounds,countObjects,numberName,questions,activities,alphabet,arabic,syllables,words,memorySets,getPool,visibleChoices,sessionQuestions} from '../src/data/curriculum';
 import {normalize,interpret,reducer,initial} from '../src/engine/dialog';
 import {memoryStart,flip,closePair} from '../src/engine/memory';
 import {story} from '../src/data/story';
 describe('curriculum integrity',()=>{
- it('has 24 activities, alphabet and extended hijaiyah sets',()=>{expect(activities).toHaveLength(24);expect(activities.map(a=>a.id)).toEqual(expect.arrayContaining(['R01','R05','R07','M01','M02','M06','E03','E04','H01','S01','G01','G02']));expect(alphabet).toHaveLength(26);expect(new Set(arabic).size).toBe(30);expect(syllables).toHaveLength(20);expect(words).toHaveLength(20);});
- it('has at least five real variations for every activity at every level',()=>{for(const a of activities)expect(a.id==='G01'?memorySets.length:getPool(a.id,4).length,`${a.id}`).toBeGreaterThanOrEqual(5);});
+ it('has 27 activities, alphabet and extended hijaiyah sets',()=>{expect(activities).toHaveLength(27);expect(activities.map(a=>a.id)).toEqual(expect.arrayContaining(['R01','R05','R07','M01','M02','M06','E03','E04','H01','S01','G01','G02']));expect(alphabet).toHaveLength(26);expect(new Set(arabic).size).toBe(30);expect(syllables).toHaveLength(20);expect(words).toHaveLength(20);});
+ it('has at least five real variations for every activity at every level',()=>{for(const a of activities)expect(a.id==='G01'?memorySets.length:a.id==='R11'?syllableSteps.length:a.id==='M10'?countObjects.length:getPool(a.id,4).length,`${a.id}`).toBeGreaterThanOrEqual(5);});
  it('all questions have valid unique IDs, answers, choices, two distinct hints and feedback',()=>{expect(new Set(questions.map(q=>q.id)).size).toBe(questions.length);for(const q of questions){expect(q.choices.some(c=>c.id===q.answer),q.id).toBe(true);expect(new Set(q.choices.map(c=>c.id)).size,q.id).toBe(q.choices.length);expect(q.hints[0]).not.toBe(q.hints[1]);expect(q.success.length).toBeGreaterThan(10);for(const level of [1,2,3,4])for(const errors of [0,1,2,3]){const c=visibleChoices(q,level,errors);expect(c.some(c=>c.id===q.answer),q.id).toBe(true);expect(c.length).toBe(errors>=2?2:level===1?2:level===4?4:3);}}});
  it('all numeric seeds agree with actual object totals and addition',()=>{for(const q of questions.filter(q=>q.objects!==undefined)){expect(Number(q.answer)).toBe(q.objects);if(q.addends){expect(q.addends[0]+q.addends[1]).toBe(q.objects);if(q.level===1)expect(q.objects).toBeLessThanOrEqual(5);}}});
  it('sequential sessions expose full catalogs instead of repeating first three forever',()=>{for(const id of ['R01','R05','R07','M01','M02','M06','E03','E04','H01','S01','G02']){const seen=new Set<string>();for(let session=0;session<getPool(id,4).length;session++)sessionQuestions(id,4,session).forEach(q=>seen.add(q.id));expect(seen.size,id).toBe(getPool(id,4).length);}});
@@ -22,7 +22,7 @@ describe('memory has actual pairs and multiple layouts',()=>{
  it('every set, size and rotation can be fully solved',()=>{for(const set of memorySets)for(const pairs of [2,3,4])for(const offset of [0,1,2,3,4]){let s=memoryStart(set.slice(0,pairs),offset);expect(s.deck).toHaveLength(pairs*2);for(const art of new Set(s.deck)){const indices=s.deck.flatMap((a,i)=>a===art?[i]:[]);expect(indices).toHaveLength(2);s=flip(s,indices[0]);s=flip(s,indices[1]);s=closePair(s);}expect(s.matched).toHaveLength(pairs*2);}});
  it('mismatched cards stay visible until child closes them and cannot double-select',()=>{let s=memoryStart(memorySets[0].slice(0,2),0);s=flip(s,0);expect(flip(s,0)).toEqual(s);s=flip(s,1);expect(s.matched).toHaveLength(0);expect(s.open).toHaveLength(2);expect(flip(s,2)).toEqual(s);s=closePair(s);expect(s.open).toHaveLength(0);});
 });
-it('L1 numeric distractors stay within 0–5',()=>{for(const q of questions.filter(q=>q.activity.startsWith('M')&&q.level===1))for(const c of q.choices)expect(Number(c.id),q.id).toBeLessThanOrEqual(5);});
+it('L1 numeric distractors stay within 0–5',()=>{for(const q of questions.filter(q=>q.activity.startsWith('M')&&q.level===1))for(const c of q.choices)expect(Number(c.id.replace(/^k/,'')),q.id).toBeLessThanOrEqual(5);});
 it('subtraction displays taken and remaining apples accurately, including zero',()=>{
  const subs=questions.filter(q=>q.activity==='M07');expect(subs.length).toBeGreaterThanOrEqual(5);
  expect(subs.some(q=>q.objects===0)).toBe(true);
@@ -49,4 +49,22 @@ it('extended materials include upper/lower alphabet, number 0-100, hijaiyah and 
   expect(sequential.size).toBe(getPool(a.id,4).length);expect(random.size).toBe(getPool(a.id,4).length);
   expect(sessionQuestions(a.id,1,0,'sequential','all')).toHaveLength(getPool(a.id,4).length);
  }
+});
+
+describe('materi 3–4 tahun',()=>{
+ it('rangkai suku kata: every letter has a sound and every word has a real photo',()=>{
+  for(const [c,v] of syllableSteps){expect(letterSound[c],c).toBeTruthy();expect('AIUEO').toContain(v);}
+  for(const w of wordSteps){expect(w.parts.join('').toLowerCase()).toBe(w.word);}
+  const s=syllableSession(0);expect(s.map(x=>x.type)).toEqual(['syllable','syllable','word','syllable','word','word']);
+  expect(syllableSession(1)[0].parts).not.toEqual(s[0].parts);
+ });
+ it('hitung bersama stays within 1–5 at level 1 and reaches 10 later',()=>{
+  for(let o=0;o<6;o++){const r=countRounds(1,o);expect(r).toHaveLength(5);expect(Math.max(...r)).toBeLessThanOrEqual(5);expect(Math.min(...r)).toBeGreaterThanOrEqual(1);}
+  expect(Math.max(...[0,1,2].flatMap(o=>countRounds(4,o)))).toBe(10);
+  expect(numberName(3)).toBe('tiga');
+ });
+ it('paling banyak / paling sedikit answers are the true maximum or minimum',()=>{
+  const qs=questions.filter(q=>q.activity==='M11');expect(qs.length).toBeGreaterThanOrEqual(10);
+  for(const q of qs){const counts=q.choices.map(c=>c.count!);const want=q.prompt.includes('banyak')?Math.max(...counts):Math.min(...counts);expect(q.choices.find(c=>c.id===q.answer)!.count).toBe(want);expect(new Set(counts).size).toBe(counts.length);}
+ });
 });

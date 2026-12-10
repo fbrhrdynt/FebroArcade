@@ -8,7 +8,10 @@ export const worlds=[
  {id:'colors',name:'Warna & Bentuk',sub:'Temukan warna di sekitar',art:'palette',color:'pink'},
  {id:'games',name:'Main & Temukan',sub:'Pasangkan dan cari!',art:'puzzle',color:'peach'},
 ];
-export const activities=[
+export const activities:{id:string;world:string;name:string;desc:string;art:string;kind?:'interactive'}[]=[
+ {id:'R11',world:'read',name:'Rangkai Suku Kata',desc:'B + A jadi BA, BO + LA jadi BOLA',art:'book',kind:'interactive'},
+ {id:'M10',world:'math',name:'Hitung Bersama Ghaffi',desc:'Masukkan ke keranjang sambil berhitung',art:'basket',kind:'interactive'},
+ {id:'M11',world:'math',name:'Mana yang Paling Banyak?',desc:'Bandingkan kelompok apel',art:'apple'},
  {id:'R01',world:'read',name:'Kenal Alfabet',desc:'Cari huruf A sampai Z',art:'letter'},
  {id:'R05',world:'read',name:'Suku Kata',desc:'Ayo baca ba, bi, bu!',art:'book'},
  {id:'R07',world:'read',name:'Baca Kata',desc:'Temukan gambar dari kata',art:'ball'},
@@ -161,3 +164,37 @@ for(let n=1;n<=10;n++)questions.push(seed('E02',n,`“${numberEnglish[n]}” art
 export const shapes:Choice[]=[['lingkaran','circle'],['persegi','square'],['segitiga','triangle'],['oval','oval'],['bintang','star'],['persegi panjang','rectangle']].map(([label,art])=>({id:label,label,art}));
 shapes.forEach((s,i)=>questions.push(seed('S02',i,`Mana bentuk ${s.label}?`,shapes,i,{target:s,success:`Tepat! Ini bentuk ${s.label}.`}))); 
 for(let i=0;i<10;i++){const a=colorChoices[i],b=colorChoices[(i+1)%10];questions.push(seed('S04',i,`Pola ${a.label}, ${b.label}, ${a.label}. Warna apa berikutnya?`,colorChoices,(i+1)%10,{pattern:[a,b,a],success:`Betul! ${a.label}, ${b.label}, ${a.label}, ${b.label}. Polanya berulang.`,hints:[`Setelah ${a.label}, warna ${b.label}. Lihat urutan pertama.`,`Kita ulangi: ${a.label}, ${b.label}, ${a.label}, ${b.label}. Pilih ${b.label}.`]}));}
+
+// ---------- materi interaktif untuk usia 3–4 tahun ----------
+/** Suku kata: huruf mati + huruf vokal. Urut dari yang paling sering dipakai anak. */
+export const syllableSteps:[string,string][]=[['B','A'],['M','A'],['P','A'],['B','I'],['B','U'],['S','A'],['K','U'],['T','O'],['L','A'],['D','A'],['N','A'],['R','O'],['T','I'],['K','A'],['B','O']];
+/** Kata dua suku kata dengan foto asli. */
+export const wordSteps:{parts:[string,string];art:string;word:string}[]=[
+ {parts:['BO','LA'],art:'ball',word:'bola'},{parts:['BU','KU'],art:'book',word:'buku'},{parts:['SA','PI'],art:'cow',word:'sapi'},
+ {parts:['KU','DA'],art:'horse',word:'kuda'},{parts:['RO','TI'],art:'bread',word:'roti'},{parts:['TO','PI'],art:'hat',word:'topi'},{parts:['MA','TA'],art:'eye',word:'mata'},
+];
+export const letterSound:Record<string,string>={A:'a',I:'i',U:'u',E:'e',O:'o',B:'beh',M:'em',P:'peh',S:'es',K:'kah',T:'teh',L:'el',D:'deh',N:'en',R:'er'};
+/** Satu sesi: tiga suku kata dan tiga kata, bergantian, mulai dari sesi sebelumnya. */
+export function syllableSession(offset:number){
+ const s=(i:number)=>({type:'syllable' as const,parts:syllableSteps[(offset*3+i)%syllableSteps.length]});
+ const w=(i:number)=>({type:'word' as const,...wordSteps[(offset*3+i)%wordSteps.length]});
+ return [s(0),s(1),w(0),s(2),w(1),w(2)];
+}
+/** Hitung bersama: jumlah benda per ronde sesuai level (3–4 tahun mulai 1–5). */
+export const countObjects=['apple','ball','duck','banana','car','fish'];
+export function countRounds(level:number,offset:number){
+ const max=level<=1?5:level===2?7:10;const base=[2,3,1,4,5,3,6,7,8,9,10];
+ return Array.from({length:5},(_,i)=>{const n=base[(offset*5+i)%base.length];return Math.min(max,Math.max(1,n>max?((n-1)%max)+1:n));});
+}
+// Mana yang paling banyak / paling sedikit: kelompok apel dengan jumlah berbeda.
+const compareSets:[number[],'most'|'least',number][]=[
+ [[1,4,2,3],'most',1],[[5,2,3,1],'most',1],[[2,1,5,3],'least',1],[[3,5,1,2],'least',1],[[4,1,2,5],'most',1],[[1,3,4,2],'least',1],
+ [[6,3,8,5],'most',2],[[7,4,2,6],'least',2],[[3,8,5,6],'most',2],[[5,7,4,9],'least',2],[[9,6,7,10],'most',3],[[8,10,6,7],'least',3],
+];
+compareSets.forEach(([counts,kind,level],i)=>{
+ const target=kind==='most'?Math.max(...counts):Math.min(...counts);const word=kind==='most'?'paling banyak':'paling sedikit';
+ questions.push({id:`M11-${i}`,activity:'M11',version:1,level,prompt:`Mana yang ${word}?`,spoken:`Lihat apelnya. Mana yang ${word}?`,
+  choices:counts.map(n=>({id:`k${n}`,label:`${n} apel`,count:n})),answer:`k${target}`,
+  success:`Betul! ${numberName(target)} apel, itu yang ${word}.`,
+  hints:[`Hitung apel di setiap kotak. Kita cari yang ${word}.`,`Kotak dengan ${numberName(target)} apel adalah yang ${word}. Sentuh kartu berbintang.`]});
+});

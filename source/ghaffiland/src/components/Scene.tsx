@@ -138,7 +138,46 @@ const SUBJECTS: Record<string, (p: Palette) => ReactNode> = {
   </>,
 };
 
+
+/** Ghaffi's playroom: the stage behind the animated mascot. */
+function Playroom({label}: {label?: string}) {
+  const block = (x: number, y: number, s: number, c: string, ch: string, rot = 0) =>
+    <g transform={`translate(${x} ${y}) rotate(${rot})`}><rect x={-s / 2} y={-s} width={s} height={s} rx="5" fill={c} stroke={INK} strokeWidth="3"/>
+      <text y={-s * .24} textAnchor="middle" fontSize={s * .7} fontWeight="800" fill="#fff" stroke={INK} strokeWidth="1.5" paintOrder="stroke" fontFamily="'Baloo 2',sans-serif">{ch}</text></g>;
+  return <svg className="scene" viewBox="0 0 400 320" preserveAspectRatio="xMidYMax slice" role={label ? 'img' : undefined} aria-label={label} aria-hidden={!label}>
+    <defs>
+      <linearGradient id="pr-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffeccc"/><stop offset="1" stopColor="#ffd6a3"/></linearGradient>
+      <linearGradient id="pr-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5cc8ff"/><stop offset="1" stopColor="#c8f0ff"/></linearGradient>
+      <pattern id="pr-dots" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="2" cy="2" r="1.1" fill={INK} opacity=".1"/></pattern>
+    </defs>
+    <rect width="400" height="320" fill="url(#pr-wall)"/>
+    <rect width="400" height="250" fill="url(#pr-dots)"/>
+    <g><rect x="22" y="26" width="128" height="112" rx="14" fill="url(#pr-sky)" stroke={INK} strokeWidth="4"/>
+      <circle cx="58" cy="60" r="15" fill="#ffd23f" stroke={INK} strokeWidth="3"/>
+      <g className="sc-drift"><path d="M84 92c-10 0-11-14 0-15 2-11 18-13 22-4 5-7 19-5 20 5 11 0 12 14 0 14Z" fill="#fff" stroke={INK} strokeWidth="2.5" strokeLinejoin="round"/></g>
+      <path d="M86 26v112M22 82h128" stroke={INK} strokeWidth="4"/><rect x="16" y="134" width="140" height="10" rx="5" fill="#fff" stroke={INK} strokeWidth="3"/></g>
+    <g transform="translate(330 74)">{['#ff5a5f', '#ffd23f', '#5ccf6a', '#4fa9ff'].map((c, i) => <path key={c} d={`M${-46 + i * 9} 0a${46 - i * 9} ${46 - i * 9} 0 0 1 ${92 - i * 18} 0`} fill="none" stroke={c} strokeWidth="9"/>)}
+      <path d="M-50 0h100" stroke={INK} strokeWidth="3"/></g>
+    <g><rect x="262" y="150" width="128" height="10" rx="4" fill="#b9733e" stroke={INK} strokeWidth="3"/>
+      {block(282, 150, 26, '#ff5a5f', 'A', -4)}{block(310, 150, 26, '#4fa9ff', 'B', 3)}{block(338, 150, 26, '#5ccf6a', 'C', -2)}
+      <g transform="translate(372 150)"><circle cy="-17" r="15" fill="#4fa9ff" stroke={INK} strokeWidth="3"/><path d="M-9-24c6 2 6 8 0 11M4-30c6 4 3 12-3 13" stroke="#5ccf6a" strokeWidth="5" fill="none" strokeLinecap="round"/><path d="M0-2v4" stroke={INK} strokeWidth="3"/></g>
+      <rect x="262" y="206" width="128" height="10" rx="4" fill="#b9733e" stroke={INK} strokeWidth="3"/>
+      {[['#ff8fb1', 0], ['#ffd23f', 1], ['#a66bff', 2], ['#5ccf6a', 3]].map(([c, i]) => <rect key={String(c)} x={272 + Number(i) * 15} y={172} width="13" height="34" rx="3" fill={String(c)} stroke={INK} strokeWidth="2.5"/>)}
+    </g>
+    <path d="M0 244h400v76H0Z" fill="#e9b57f" stroke={INK} strokeWidth="4"/>
+    <path d="M0 268h400M0 294h400M90 244v24M230 244v24M160 268v26M320 268v26M60 294v26M280 294v26" stroke="#c98d55" strokeWidth="2.5"/>
+    <ellipse cx="200" cy="296" rx="160" ry="30" fill="#ff8fb1" stroke={INK} strokeWidth="3.5"/>
+    <ellipse cx="200" cy="296" rx="118" ry="21" fill="#ffd23f" stroke={INK} strokeWidth="3"/>
+    <ellipse cx="200" cy="296" rx="74" ry="13" fill="#7fdcff" stroke={INK} strokeWidth="3"/>
+    <g transform="translate(40 262)"><path d="M-16 0h32l-5 28h-22Z" fill="#ff7a59" stroke={INK} strokeWidth="3" strokeLinejoin="round"/>
+      <g className="sc-sway"><path d="M0 0c-4-20-22-26-28-18 10 2 16 10 28 18Zm0 0c2-24 18-34 26-26-10 4-18 14-26 26Zm0 0c-2-18 4-30 2-40-8 10-8 26-2 40Z" fill="#5ccf6a" stroke={INK} strokeWidth="2.5" strokeLinejoin="round"/></g></g>
+    {block(84, 300, 30, '#a66bff', '1', -6)}{block(108, 304, 22, '#ffd23f', '2', 8)}
+    <g transform="translate(330 290)"><g className="sc-bob"><circle r="20" fill="#ff5a5f" stroke={INK} strokeWidth="3.5"/><path d="M-20 0h40M0-20c-10 10-10 30 0 40" stroke="#fff" strokeWidth="4" fill="none"/><circle r="20" fill="none" stroke={INK} strokeWidth="3.5"/></g></g>
+  </svg>;
+}
+
 export function Scene({id, label, compact = false}: {id: string; label?: string; compact?: boolean}) {
+  if (id === 'playroom') return <Playroom label={label}/>;
   const p = PALETTES[id] || PALETTES.read;
   const night = id === 'hijaiyah';
   const sid = `sc-${id}${compact ? '-c' : ''}`;
