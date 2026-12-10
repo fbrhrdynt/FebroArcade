@@ -294,9 +294,6 @@ header { border-bottom: 0; }
 .sh-done { position: absolute; inset: auto 16px 16px 16px; display: grid; justify-items: center; gap: 8px; padding: 18px; border-radius: 28px; background: rgba(255, 255, 255, .94); box-shadow: var(--shadow); }
 .sh-done strong { font-size: 32px; }
 .sh-done span { display: inline-flex; align-items: center; gap: 6px; font-size: 22px; font-weight: 800; }
-.sh-jump { display: block; width: 100%; margin-top: 12px; min-height: 84px; border-radius: 28px; background: #ff8a3d; color: #fff; font-size: 30px; font-weight: 800; letter-spacing: 2px; box-shadow: 0 8px 0 #c9631f, 0 18px 28px rgba(43, 26, 18, .2); touch-action: manipulation; }
-.sh-jump:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 3px 0 #c9631f; }
-@media (min-width: 900px) and (orientation: landscape) { .sh-stage { height: min(70vh, 720px); } .sh-jump { width: 60%; margin-inline: auto; } }
 
 /* Skyhop on short landscape screens (phones turned sideways): give the game the whole height */
 @media (max-height: 520px) and (orientation: landscape) {
@@ -305,8 +302,14 @@ header { border-bottom: 0; }
   .play-G05 .play-navigation { margin-bottom: 4px; }
   .play-G05 .play-navigation button { min-height: 40px; padding: 4px 14px; }
   .play-G05 .sh-hud { margin: 0 0 6px; }
-  .play-G05 .skyhop { display: grid; grid-template-columns: 1fr 120px; grid-template-rows: auto 1fr; gap: 0 10px; }
-  .play-G05 .sh-hud { grid-column: 1 / -1; }
-  .play-G05 .sh-stage { height: calc(100vh - 128px); min-height: 200px; }
-  .play-G05 .sh-jump { margin: 0; height: calc(100vh - 128px); min-height: 0; font-size: 20px; writing-mode: vertical-rl; letter-spacing: 4px; }
+  .play-G05 .sh-stage { height: calc(100vh - 96px); min-height: 200px; }
 }
+
+.sh-pad { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: flex-end; padding: 14px; pointer-events: none; }
+.sh-dirs { display: flex; gap: 12px; }
+.sh-btn { pointer-events: auto; width: 78px; height: 78px; min-height: 78px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .82); color: var(--ink); font-size: 32px; line-height: 1; box-shadow: 0 6px 0 rgba(43, 26, 18, .25), 0 10px 20px rgba(0, 0, 0, .18); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.sh-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 rgba(43, 26, 18, .25); background: #fff; }
+.sh-jumpbtn { width: 100px; height: 100px; min-height: 100px; background: #ff8a3d; color: #fff; font-size: 34px; gap: 0; align-content: center; box-shadow: 0 7px 0 #c9631f, 0 12px 24px rgba(0, 0, 0, .2); }
+.sh-jumpbtn small { font-size: 13px; font-weight: 800; letter-spacing: 1px; }
+.sh-jumpbtn:active:not(:disabled) { background: #ff9a55; box-shadow: 0 2px 0 #c9631f; }
+@media (min-width: 900px) { .sh-btn { width: 88px; height: 88px; } .sh-jumpbtn { width: 112px; height: 112px; } }

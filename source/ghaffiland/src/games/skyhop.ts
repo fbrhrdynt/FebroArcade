@@ -2,9 +2,17 @@ import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 /** Ghaffi's real illustration (the same cut-out layers as the home screen) shown as a flat cut-out in the 3D world. */
-const GHAFFI = {w: 474, h: 891, pivot: [.6798, .3118] as const};
+const GHAFFI = {w: 474, h: 891, pivot: [.6798, .3118] as const, forePivot: [.1184, .5323] as const};
+let glSupport: boolean | null = null;
+/** Checked once per page; the probe context is released at once (browsers cap live WebGL contexts at ~16). */
 export function webglAvailable() {
-  try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch { return false; }
+  if (glSupport !== null) return glSupport;
+  try {
+    const c = document.createElement('canvas'); const gl = (c.getContext('webgl2') || c.getContext('webgl')) as WebGLRenderingContext | null;
+    glSupport = !!(window.WebGLRenderingContext && gl);
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  } catch { glSupport = false; }
+  return glSupport;
 }
 type HeroMode = 'idle' | 'run' | 'air' | 'cheer';
 function ghaffiCutout() {
@@ -14,7 +22,11 @@ function ghaffiCutout() {
   // toneMapped: false keeps the illustration's own colours (the scene's filmic tone mapping dulled the brown tee)
   const mat = (n: string) => new THREE.MeshBasicMaterial({map: tex(n), transparent: true, alphaTest: .04, depthWrite: false, toneMapped: false});
   const root = new THREE.Group(), rig = new THREE.Group(); root.add(rig);            // rig pivots at the feet for squash and lean
-  const body = new THREE.Mesh(new THREE.PlaneGeometry(W, H), mat('body')); body.position.y = H / 2; body.renderOrder = 3; rig.add(body);
+  // running body: the thumbs-up forearm is a separate layer so both arms can swing
+  const body = new THREE.Mesh(new THREE.PlaneGeometry(W, H), mat('run-body')); body.position.y = H / 2; body.renderOrder = 3; rig.add(body);
+  const fx = (GHAFFI.forePivot[0] - .5) * W, fy = H / 2 + (.5 - GHAFFI.forePivot[1]) * H;
+  const fore = new THREE.Group(); fore.position.set(fx, fy, .01); rig.add(fore);   // elbow pivot, in front of the shirt
+  const forePlane = new THREE.Mesh(new THREE.PlaneGeometry(W, H), mat('fore')); forePlane.position.set(-fx, H / 2 - fy, 0); forePlane.renderOrder = 4; fore.add(forePlane);
   const px = (GHAFFI.pivot[0] - .5) * W, py = H / 2 + (.5 - GHAFFI.pivot[1]) * H;
   const arm = new THREE.Group(); arm.position.set(px, py, -.01); rig.add(arm);      // shoulder pivot, drawn behind the body
   const armPlane = new THREE.Mesh(new THREE.PlaneGeometry(W, H), mat('arm')); armPlane.position.set(-px, H / 2 - py, 0); armPlane.renderOrder = 2; arm.add(armPlane);
@@ -22,7 +34,7 @@ function ghaffiCutout() {
   gr.addColorStop(0, 'rgba(40,24,14,.5)'); gr.addColorStop(1, 'rgba(40,24,14,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(.9, .45), new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false}));
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = .01; shadow.renderOrder = 1; root.add(shadow);
-  return {root, rig, arm, shadow};
+  return {root, rig, arm, fore, shadow};
 }
 
 
@@ -95,7 +107,7 @@ export const levelRng = (world: number) => rng(1234 + world * 977);
 
 export class Skyhop {
   private renderer: THREE.WebGLRenderer; private scene = new THREE.Scene(); private camera = new THREE.PerspectiveCamera(42, 1, .1, 200);
-  private hero: THREE.Group; private rig: THREE.Group; private arm: THREE.Group; private heroShadow: THREE.Mesh; private mode: HeroMode = 'idle'; private squash = 0;
+  private hero: THREE.Group; private rig: THREE.Group; private arm: THREE.Group; private fore: THREE.Group; private move = 0; private facing = 1; private look = 2.2; private heroShadow: THREE.Mesh; private mode: HeroMode = 'idle'; private squash = 0;
   private sun: THREE.DirectionalLight;
   private platforms: Platform[] = []; private items: Item[] = []; private bees: Bee[] = []; private flag!: THREE.Group; private flagX = 0;
   private p = {x: 0, y: 0, vx: 0, vy: 0, grounded: true, sinceGround: 0, jumpAt: -9, safe: 0, bounce: 0, hold: 0};
@@ -106,7 +118,7 @@ export class Skyhop {
   constructor(host: HTMLElement, world: number, ev: SkyhopEvents = {}) {
     this.host = host; this.ev = ev;
     const W = WORLDS[world % WORLDS.length];
-    this.renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: 'high-performance'});
+    this.renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: import.meta.env.DEV});  // dev only: reliable screenshots in automated tests
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace; this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -120,7 +132,7 @@ export class Skyhop {
     const r = levelRng(world);
     this.buildLevel(world, r);
     this.buildScenery(world, r);
-    const gh = ghaffiCutout(); this.hero = gh.root; this.rig = gh.rig; this.arm = gh.arm; this.heroShadow = gh.shadow; this.scene.add(this.hero);
+    const gh = ghaffiCutout(); this.hero = gh.root; this.rig = gh.rig; this.arm = gh.arm; this.fore = gh.fore; this.heroShadow = gh.shadow; this.scene.add(this.hero);
     this.length = this.flagX;
     this.p.y = this.platforms[0].top; this.p.x = 0;
     this.ro = new ResizeObserver(() => this.fit()); this.ro.observe(host); this.fit();
@@ -210,7 +222,9 @@ export class Skyhop {
     // keep about the same world width on tall phones and wide TVs
     this.camera.fov = w / h < 1 ? 58 : 42; this.camera.updateProjectionMatrix();
   }
-  start() { this.paused = false; this.mode = 'run'; }
+  start() { this.paused = false; this.mode = 'idle'; }
+  /** -1 back, 0 stand, 1 forward: the child walks Ghaffi with the arrow buttons. */
+  setMove(dir: number) { this.move = Math.max(-1, Math.min(1, dir)); if (this.paused && !this.finished) this.start(); }
   pause(v = true) { this.paused = v; if (!v) this.last = performance.now(); }
   jump() { this.p.jumpAt = this.t; if (this.paused && !this.finished) this.start(); }
   progress() { return Math.max(0, Math.min(1, this.p.x / this.flagX)); }
@@ -225,7 +239,8 @@ export class Skyhop {
     this.animateHero(dt);
     const p = this.p;
     this.hero.position.set(p.x, p.y, 0);
-    const cx = p.x + 2.2, cy = Math.max(1.4, p.y * .6 + 2.1);
+    this.look = THREE.MathUtils.lerp(this.look, this.facing * 2.2, 1 - Math.pow(.2, dt));  // look ahead where Ghaffi walks
+    const cx = p.x + this.look, cy = Math.max(1.4, p.y * .6 + 2.1);
     this.camera.position.lerp(new THREE.Vector3(cx, cy, 8.6), 1 - Math.pow(.05, dt));
     this.camera.lookAt(this.camera.position.x, this.camera.position.y - 1.3, 0);
     this.sun.position.set(p.x + 4, 9, 6); this.sun.target.position.set(p.x + 2, 0, 0);
@@ -235,7 +250,9 @@ export class Skyhop {
   private step(dt: number) {
     const p = this.p, {G, JUMP, SPEED} = PHYS;
     p.hold = Math.max(0, p.hold - dt); p.bounce = Math.max(0, p.bounce - dt);
-    p.vx = p.hold > 0 ? 0 : p.bounce > 0 ? -2.6 : SPEED;
+    p.vx = p.hold > 0 ? 0 : p.bounce > 0 ? -2.6 * this.facing : this.move * SPEED;
+    if (this.move !== 0 && p.bounce <= 0) this.facing = this.move;
+    if (p.x < -2) p.x = -2;  // the meadow starts here
     const canJump = p.grounded || p.sinceGround < PHYS.COYOTE;
     if (canJump && this.t - p.jumpAt < .22 && p.hold <= 0) { p.vy = JUMP; p.grounded = false; p.sinceGround = 1; p.jumpAt = -9; this.mode = 'air'; }
     const prevY = p.y;
@@ -246,11 +263,12 @@ export class Skyhop {
       const pl = this.platforms[i];
       if (Math.abs(p.x - pl.x) <= pl.w / 2 + .15 && prevY >= pl.top - .05 && p.y <= pl.top && p.vy <= 0) { p.y = pl.top; p.vy = 0; landed = true; p.safe = i; break; }
     }
-    if (landed && !p.grounded) { this.mode = 'run'; this.squash = 1; }
+    if (landed && !p.grounded) this.squash = 1;
+    if (landed) this.mode = this.move !== 0 ? 'run' : 'idle';
     if (landed) { p.grounded = true; p.sinceGround = 0; } else if (p.grounded) { p.grounded = false; }
-    if (!landed && p.vy < -1 && this.mode === 'run') this.mode = 'air';
+    if (!landed && p.vy < -1 && this.mode !== 'air') this.mode = 'air';
     // fell: gently back on the last island, no lives lost
-    if (p.y < -5) { const pl = this.platforms[p.safe]; p.x = pl.x - pl.w / 4; p.y = pl.top + .02; p.vy = 0; p.hold = .8; p.grounded = true; this.mode = 'run'; this.ev.onFall?.(); }
+    if (p.y < -5) { const pl = this.platforms[p.safe]; p.x = pl.x - pl.w / 4; p.y = pl.top + .02; p.vy = 0; p.hold = .8; p.grounded = true; this.mode = 'idle'; this.ev.onFall?.(); }
     for (const it of this.items) {
       if (it.taken) continue;
       if (Math.abs(it.x - p.x) < .55 && Math.abs(it.y - (p.y + .9)) < .95) { it.taken = true; this.fruit++; this.ev.onFruit?.(this.fruit); }
@@ -264,13 +282,13 @@ export class Skyhop {
   /** Bring the flat illustration to life: run bob and lean, stretch in the air, squash on landing, waving arm, cheering hops. */
   private animateHero(dt: number) {
     const t = this.t, r = this.rig; this.squash = Math.max(0, this.squash - dt * 5);
-    let y = 0, lean = 0, sx = 1, sy = 1 + Math.sin(t * 2.2) * .01, armRot = Math.sin(t * 1.4) * .05;
-    if (this.mode === 'run') { y = Math.abs(Math.sin(t * 11)) * .07; lean = -.07; armRot = Math.sin(t * 11) * .12; }
-    else if (this.mode === 'air') { lean = -.12; sx = .95; sy = 1.06; armRot = .25 + Math.sin(t * 22) * .22; }
-    else if (this.mode === 'cheer') { y = Math.abs(Math.sin(t * 6)) * .35; armRot = Math.sin(t * 18) * .35; }
+    let y = 0, lean = 0, sx = 1, sy = 1 + Math.sin(t * 2.2) * .01, armRot = Math.sin(t * 1.4) * .05, foreRot = Math.sin(t * 1.4 + 1) * .04;
+    if (this.mode === 'run') { const w = t * 11; y = Math.abs(Math.sin(w)) * .07; lean = -.07; armRot = Math.sin(w) * .22; foreRot = -Math.sin(w) * .45; }
+    else if (this.mode === 'air') { lean = -.12; sx = .95; sy = 1.06; armRot = .3 + Math.sin(t * 22) * .18; foreRot = -.7; }
+    else if (this.mode === 'cheer') { y = Math.abs(Math.sin(t * 6)) * .35; armRot = Math.sin(t * 18) * .35; foreRot = -.6 + Math.sin(t * 18) * .3; }
     sx += this.squash * .12; sy -= this.squash * .15;
-    r.position.y = y; r.rotation.z = THREE.MathUtils.lerp(r.rotation.z, lean, 1 - Math.pow(.001, dt)); r.scale.set(sx, sy, 1);
-    this.arm.rotation.z = armRot;
+    r.position.y = y; r.rotation.z = THREE.MathUtils.lerp(r.rotation.z, lean * this.facing, 1 - Math.pow(.001, dt)); r.scale.set(sx * this.facing, sy, 1);
+    this.arm.rotation.z = armRot; this.fore.rotation.z = THREE.MathUtils.lerp(this.fore.rotation.z, foreRot, 1 - Math.pow(.0005, dt));
     const air = Math.max(0, this.hero.position.y - (this.platforms[this.p.safe]?.top ?? 0)) + y;
     this.heroShadow.position.y = (this.platforms[this.p.safe]?.top ?? 0) - this.hero.position.y + .01;
     this.heroShadow.scale.setScalar(Math.max(.4, 1 - air * .4));
