@@ -19,3 +19,4 @@ node_modules/
 *.bak
 *.bak-*
 __pycache__/
+public/GhaffiLand/download/

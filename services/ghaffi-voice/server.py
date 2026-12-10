@@ -43,5 +43,5 @@ class H(BaseHTTPRequestHandler):
         if not os.path.exists(path) and not generate(lang, text, path): return self.send_error(503)
         data = open(path, 'rb').read()
         self.send_response(200); self.send_header('Content-Type', 'audio/mpeg'); self.send_header('Content-Length', str(len(data)))
-        self.send_header('Cache-Control', 'public, max-age=31536000, immutable'); self.end_headers(); self.wfile.write(data)
+        self.send_header('Cache-Control', 'public, max-age=31536000, immutable'); self.send_header('Access-Control-Allow-Origin', '*'); self.end_headers(); self.wfile.write(data)
 ThreadingHTTPServer(('127.0.0.1', PORT), H).serve_forever()

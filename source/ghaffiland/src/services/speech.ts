@@ -1,23 +1,27 @@
 import {chooseVoice,currentProfile,kidVoiceOn} from './narrator';
+import {isNative,serverUrl,cachedClip} from './native';
+import {TextToSpeech} from '@capacitor-community/text-to-speech';
 type ResultEvent={results:ArrayLike<ArrayLike<{transcript:string;confidence:number}>>};
 export type Recognition={lang:string;continuous:boolean;interimResults:boolean;maxAlternatives:number;onresult:((e:ResultEvent)=>void)|null;onerror:((e:{error:string})=>void)|null;onend:(()=>void)|null;onstart:(()=>void)|null;start:()=>void;abort:()=>void};
 type VoiceWindow=Window & {SpeechRecognition?:new()=>Recognition;webkitSpeechRecognition?:new()=>Recognition};
 let recognition:Recognition|null=null;let timer:ReturnType<typeof setTimeout>|undefined;
-export function capabilities(){const w=window as VoiceWindow;return {tts:'speechSynthesis' in window,mic:!!(w.SpeechRecognition||w.webkitSpeechRecognition)};}
+export function capabilities(){const w=window as VoiceWindow;return {tts:isNative||'speechSynthesis' in window,mic:!!(w.SpeechRecognition||w.webkitSpeechRecognition)};}
 export function stopMic(){clearTimeout(timer);if(recognition){const r=recognition;recognition=null;r.onresult=null;r.onerror=null;r.onend=null;r.onstart=null;try{r.abort();}catch{/* already stopped */}}}
 /** Lets the animated Ghaffi move his mouth while the narrator speaks. */
 export function talk(on:boolean){window.dispatchEvent(new CustomEvent('ghaffi:talk',{detail:on}));}
 let kid:HTMLAudioElement|null=null;let kidTimer:ReturnType<typeof setTimeout>|undefined;
-export function stopAudio(){clearTimeout(kidTimer);if(kid){const a=kid;kid=null;a.onplaying=a.onended=a.onerror=null;a.pause();a.removeAttribute('src');a.load();}if('speechSynthesis' in window)window.speechSynthesis.cancel();talk(false);}
+export function stopAudio(){if(isNative)TextToSpeech.stop().catch(()=>{});clearTimeout(kidTimer);if(kid){const a=kid;kid=null;a.onplaying=a.onended=a.onerror=null;a.pause();a.removeAttribute('src');a.load();}if('speechSynthesis' in window)window.speechSynthesis.cancel();talk(false);}
 /** Ghaffi's child voice: /GhaffiLand/voice/ renders and caches the clip; falls back to the device voice when it is not reachable. */
-export const kidVoiceUrl=(text:string,lang:string)=>`./voice/?l=${lang.startsWith('en')?'en':'id'}&t=${encodeURIComponent(text.trim().slice(0,240))}`;
+export const kidVoiceUrl=(text:string,lang:string)=>serverUrl('voice/')+`?l=${lang.startsWith('en')?'en':'id'}&t=${encodeURIComponent(text.trim().slice(0,240))}`;
 function speakKid(text:string,lang:string,onStatus:((s:string)=>void)|undefined,fallback:()=>void){
- const a=new Audio(kidVoiceUrl(text,lang));kid=a;let done=false;const give=()=>{if(done||kid!==a)return;done=true;stopAudio();fallback();};
+ const a=new Audio();kid=a;let done=false;const give=()=>{if(done||kid!==a)return;done=true;stopAudio();fallback();};
  a.volume=Math.min(1,currentProfile().volume+.15);a.playbackRate=Math.max(.8,Math.min(1.25,currentProfile().rate/1.1));
  a.onplaying=()=>{clearTimeout(kidTimer);talk(true);onStatus?.('Ghaffi sedang berbicara…');};
  a.onended=()=>{if(kid===a)kid=null;talk(false);onStatus?.('Narasi selesai.');};
  a.onerror=give;kidTimer=setTimeout(give,5000);
- a.play().catch(err=>{if((err as Error)?.name==='NotAllowedError'){done=true;talk(false);}else give();});
+ const go=(src:string)=>{if(kid!==a)return;a.src=src;a.play().catch(err=>{if((err as Error)?.name==='NotAllowedError'){done=true;talk(false);}else give();});};
+ const url=kidVoiceUrl(text,lang);
+ if(isNative)cachedClip(url).then(go,give);else go(url);
 }
 export function stopAll(){stopMic();stopAudio();}
 export function speak(text:string,enabled:boolean,lang='id-ID',onStatus?:(s:string)=>void){
@@ -26,6 +30,7 @@ export function speak(text:string,enabled:boolean,lang='id-ID',onStatus?:(s:stri
  deviceSpeak(text,lang,onStatus);
 }
 function deviceSpeak(text:string,lang:string,onStatus?:(s:string)=>void){
+ if(isNative){const p=currentProfile();talk(true);onStatus?.('Sedang berbicara…');TextToSpeech.speak({text,lang,rate:p.rate*.9,pitch:1.35,volume:p.volume,category:'playback'}).then(()=>{talk(false);onStatus?.('Narasi selesai.');},()=>{talk(false);onStatus?.('Narasi tidak tersedia. Teks tetap tersedia.');});return;}
  if(!capabilities().tts){onStatus?.('Narasi tidak tersedia. Tetap bisa bermain lewat gambar.');return;}
  const synth=window.speechSynthesis;const voice=chooseVoice(synth.getVoices(),lang);
  if(!voice){onStatus?.(`Suara ${lang.startsWith('en')?'Inggris':'Indonesia'} tidak tersedia di browser ini. Gunakan pilihan sentuh, atau aktifkan voice di perangkat.`);return;}
