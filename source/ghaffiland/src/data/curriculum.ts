@@ -9,6 +9,7 @@ export const worlds=[
  {id:'games',name:'Main & Temukan',sub:'Pasangkan dan cari!',art:'puzzle',color:'peach'},
 ];
 export const activities:{id:string;world:string;name:string;desc:string;art:string;kind?:'interactive'}[]=[
+ {id:'G05',world:'games',name:'Skyhop Ghaffi',desc:'Lompat antar pulau, kumpulkan buah!',art:'star',kind:'interactive'},
  {id:'R11',world:'read',name:'Rangkai Suku Kata',desc:'B + A jadi BA, BO + LA jadi BOLA',art:'book',kind:'interactive'},
  {id:'M10',world:'math',name:'Hitung Bersama Ghaffi',desc:'Masukkan ke keranjang sambil berhitung',art:'basket',kind:'interactive'},
  {id:'M11',world:'math',name:'Mana yang Paling Banyak?',desc:'Bandingkan kelompok apel',art:'apple'},
@@ -181,7 +182,7 @@ export function syllableSession(offset:number){
  return [s(0),s(1),w(0),s(2),w(1),w(2)];
 }
 /** Hitung bersama: jumlah benda per ronde sesuai level (3–4 tahun mulai 1–5). */
-export const countObjects=['apple','ball','duck','banana','car','fish'];
+export const countObjects=['apple','orange','strawberry','banana','grape'] as const;
 export function countRounds(level:number,offset:number){
  const max=level<=1?5:level===2?7:10;const base=[2,3,1,4,5,3,6,7,8,9,10];
  return Array.from({length:5},(_,i)=>{const n=base[(offset*5+i)%base.length];return Math.min(max,Math.max(1,n>max?((n-1)%max)+1:n));});

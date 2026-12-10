@@ -3,10 +3,11 @@ import {countObjects, countRounds, numberName} from '../data/curriculum';
 import {speak, stopAll} from '../services/speech';
 import type {Settings} from '../services/store';
 import {Art} from './Art';
+import {Fruit, FRUIT_LABEL} from './Fruit';
 import {Guide} from './Guide';
 import type {GhaffiMood} from './Ghaffi';
 
-const LABEL: Record<string, string> = {apple: 'apel', ball: 'bola', duck: 'bebek', banana: 'pisang', car: 'mobil', fish: 'ikan'};
+const LABEL = FRUIT_LABEL;
 
 /**
  * Hitung Bersama Ghaffi: tap each object, it hops into the basket and Ghaffi counts aloud.
@@ -78,7 +79,7 @@ export default function CountGame({settings, offset, onDone}: {settings: Setting
           const f = flying[k];
           return <button key={`${r}-${k}`} type="button" className={`cg-obj ${f ? 'gone' : ''}`} disabled={!!f}
             style={{rotate: `${((k * 37) % 17) - 8}deg`, ...(f ? {transform: `translate(${f.x}px, ${f.y}px) scale(.35)`} : {})}}
-            onClick={e => tapObject(k, e)} aria-label={`${LABEL[kind]} ${k + 1}`}><Art name={kind} size={74} real/></button>;
+            onClick={e => tapObject(k, e)} aria-label={`${LABEL[kind]} ${k + 1}`}><Fruit kind={kind} size={74}/></button>;
         })}
       </div> : <div className="cg-choices" role="group" aria-label="Pilih jumlahnya">
         {options.map(v => <button key={v} type="button" disabled={phase === 'right' && v !== n} className={`cg-choice ${misses >= 2 && v === n ? 'hinted' : ''} ${phase === 'right' && v === n ? 'correct' : ''}`} onClick={() => pick(v)} aria-label={`${v}, ${numberName(v)}`}>
@@ -87,7 +88,7 @@ export default function CountGame({settings, offset, onDone}: {settings: Setting
       </div>}
       <div className="cg-basket" ref={basket} aria-live="polite">
         <span className="cg-count" key={inBasket.length}>{inBasket.length}</span>
-        <span className="cg-inside" aria-hidden="true">{inBasket.map(k => <span key={k} className="cg-mini"><Art name={kind} size={34} real/></span>)}</span>
+        <span className="cg-inside" aria-hidden="true">{inBasket.map(k => <span key={k} className="cg-mini"><Fruit kind={kind} size={34} wobble={false}/></span>)}</span>
         <Art name="basket" size={120}/>
       </div>
     </div>

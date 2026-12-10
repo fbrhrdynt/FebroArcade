@@ -18,6 +18,7 @@ const PALETTES: Record<string, Palette> = {
   songs: {sky: ['#b28cff', '#f0e6ff'], far: '#d6c2ff', near: '#9e82f0', ground: '#7a5fd6', leaf: '#a58bf5', leafDark: '#6c50c8'},
   videos: {sky: ['#ffd23f', '#fff3c2'], far: '#ffb347', near: '#ff8f5a', ground: '#e8703f', leaf: '#ffa25e', leafDark: '#d9622f'},
   story: {sky: ['#8be0c8', '#e6fff6'], far: '#bfe9a8', near: '#7fd06a', ground: '#4fae4e', leaf: '#6fd060', leafDark: '#349a46'},
+  sky: {sky: ['#4fb4ff', '#dff4ff'], far: '#ffffff', near: '#8fd46a', ground: '#5aa83c', leaf: '#6fd060', leafDark: '#349a46'},
   stickers: {sky: ['#ffcf3f', '#fff6cf'], far: '#ffe28a', near: '#ffd05a', ground: '#f0b53a', leaf: '#ffd86a', leafDark: '#e0a52a'},
 };
 
@@ -132,6 +133,13 @@ const SUBJECTS: Record<string, (p: Palette) => ReactNode> = {
     <Thing name="basket" x={200} y={238} size={110} cls="sc-bob"/>
     <Thing name="apple" x={128} y={262} size={44}/><Thing name="bread" x={278} y={262} size={48}/>
     <Thing name="butterfly" x={290} y={120} size={44} cls="sc-float"/>
+  </>,
+  sky: () => <>
+    {[[110, 210, 90], [210, 170, 110], [312, 136, 80]].map(([x, y, w], i) => <g key={i} className={i % 2 ? 'sc-bob2' : 'sc-bob'}>
+      <rect x={x - w / 2} y={y} width={w} height="16" rx="8" fill="#6fd060" stroke={INK} strokeWidth="3.5"/>
+      <path d={`M${x - w / 2 + 6} ${y + 16}h${w - 12}l-10 34h${-(w - 32)}Z`} fill="#a8693c" stroke={INK} strokeWidth="3.5" strokeLinejoin="round"/></g>)}
+    <Thing name="apple" x={210} y={140} size={40} cls="sc-float"/><Thing name="star" x={312} y={104} size={36} cls="sc-twinkle"/>
+    <path d="M120 196q40-70 90-44" fill="none" stroke={INK} strokeWidth="3" strokeDasharray="6 8"/>
   </>,
   stickers: () => <>
     {[[110, 170, 70, -12], [200, 130, 96, 0], [290, 176, 66, 12]].map(([x, y, s, r], i) => <Thing key={i} name="star" x={x} y={y} size={s} rot={r} cls="sc-twinkle"/>)}
