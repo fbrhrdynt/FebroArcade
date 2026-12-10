@@ -1,6 +1,30 @@
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import {buildGhaffi, GhaffiAnimator} from '../three/ghaffi3d';
+
+/** Ghaffi's real illustration (the same cut-out layers as the home screen) shown as a flat cut-out in the 3D world. */
+const GHAFFI = {w: 474, h: 891, pivot: [.6798, .3118] as const};
+export function webglAvailable() {
+  try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch { return false; }
+}
+type HeroMode = 'idle' | 'run' | 'air' | 'cheer';
+function ghaffiCutout() {
+  const loader = new THREE.TextureLoader();
+  const tex = (n: string) => { const t = loader.load(`./assets/ghaffi/${n}.webp`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  const H = 1.85, W = H * GHAFFI.w / GHAFFI.h;
+  // toneMapped: false keeps the illustration's own colours (the scene's filmic tone mapping dulled the brown tee)
+  const mat = (n: string) => new THREE.MeshBasicMaterial({map: tex(n), transparent: true, alphaTest: .04, depthWrite: false, toneMapped: false});
+  const root = new THREE.Group(), rig = new THREE.Group(); root.add(rig);            // rig pivots at the feet for squash and lean
+  const body = new THREE.Mesh(new THREE.PlaneGeometry(W, H), mat('body')); body.position.y = H / 2; body.renderOrder = 3; rig.add(body);
+  const px = (GHAFFI.pivot[0] - .5) * W, py = H / 2 + (.5 - GHAFFI.pivot[1]) * H;
+  const arm = new THREE.Group(); arm.position.set(px, py, -.01); rig.add(arm);      // shoulder pivot, drawn behind the body
+  const armPlane = new THREE.Mesh(new THREE.PlaneGeometry(W, H), mat('arm')); armPlane.position.set(-px, H / 2 - py, 0); armPlane.renderOrder = 2; arm.add(armPlane);
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!; const gr = g.createRadialGradient(32, 32, 2, 32, 32, 31);
+  gr.addColorStop(0, 'rgba(40,24,14,.5)'); gr.addColorStop(1, 'rgba(40,24,14,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(.9, .45), new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false}));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = .01; shadow.renderOrder = 1; root.add(shadow);
+  return {root, rig, arm, shadow};
+}
+
 
 /**
  * Skyhop Ghaffi: a gentle 3D side-scroller for 3–4 year olds.
@@ -71,7 +95,8 @@ export const levelRng = (world: number) => rng(1234 + world * 977);
 
 export class Skyhop {
   private renderer: THREE.WebGLRenderer; private scene = new THREE.Scene(); private camera = new THREE.PerspectiveCamera(42, 1, .1, 200);
-  private anim: GhaffiAnimator; private hero: THREE.Group; private sun: THREE.DirectionalLight;
+  private hero: THREE.Group; private rig: THREE.Group; private arm: THREE.Group; private heroShadow: THREE.Mesh; private mode: HeroMode = 'idle'; private squash = 0;
+  private sun: THREE.DirectionalLight;
   private platforms: Platform[] = []; private items: Item[] = []; private bees: Bee[] = []; private flag!: THREE.Group; private flagX = 0;
   private p = {x: 0, y: 0, vx: 0, vy: 0, grounded: true, sinceGround: 0, jumpAt: -9, safe: 0, bounce: 0, hold: 0};
   private fruit = 0; private finished = false; private paused = true; private raf = 0; private last = 0; private t = 0;
@@ -95,8 +120,7 @@ export class Skyhop {
     const r = levelRng(world);
     this.buildLevel(world, r);
     this.buildScenery(world, r);
-    const rig = buildGhaffi(); this.hero = new THREE.Group(); rig.root.scale.setScalar(.55); rig.root.rotation.y = 1.15; this.hero.add(rig.root); this.scene.add(this.hero);
-    this.anim = new GhaffiAnimator(rig); this.anim.jumpHeight = 0; this.anim.play('idle');
+    const gh = ghaffiCutout(); this.hero = gh.root; this.rig = gh.rig; this.arm = gh.arm; this.heroShadow = gh.shadow; this.scene.add(this.hero);
     this.length = this.flagX;
     this.p.y = this.platforms[0].top; this.p.x = 0;
     this.ro = new ResizeObserver(() => this.fit()); this.ro.observe(host); this.fit();
@@ -186,7 +210,7 @@ export class Skyhop {
     // keep about the same world width on tall phones and wide TVs
     this.camera.fov = w / h < 1 ? 58 : 42; this.camera.updateProjectionMatrix();
   }
-  start() { this.paused = false; this.anim.play('run', true); }
+  start() { this.paused = false; this.mode = 'run'; }
   pause(v = true) { this.paused = v; if (!v) this.last = performance.now(); }
   jump() { this.p.jumpAt = this.t; if (this.paused && !this.finished) this.start(); }
   progress() { return Math.max(0, Math.min(1, this.p.x / this.flagX)); }
@@ -198,7 +222,7 @@ export class Skyhop {
     this.t += dt;
     if (!this.paused && !this.finished) this.step(dt);
     this.decor(dt);
-    this.anim.update(dt);
+    this.animateHero(dt);
     const p = this.p;
     this.hero.position.set(p.x, p.y, 0);
     const cx = p.x + 2.2, cy = Math.max(1.4, p.y * .6 + 2.1);
@@ -213,7 +237,7 @@ export class Skyhop {
     p.hold = Math.max(0, p.hold - dt); p.bounce = Math.max(0, p.bounce - dt);
     p.vx = p.hold > 0 ? 0 : p.bounce > 0 ? -2.6 : SPEED;
     const canJump = p.grounded || p.sinceGround < PHYS.COYOTE;
-    if (canJump && this.t - p.jumpAt < .22 && p.hold <= 0) { p.vy = JUMP; p.grounded = false; p.sinceGround = 1; p.jumpAt = -9; this.anim.play('air', true); }
+    if (canJump && this.t - p.jumpAt < .22 && p.hold <= 0) { p.vy = JUMP; p.grounded = false; p.sinceGround = 1; p.jumpAt = -9; this.mode = 'air'; }
     const prevY = p.y;
     p.vy -= G * dt; p.x += p.vx * dt; p.y += p.vy * dt;
     if (!p.grounded) p.sinceGround += dt;
@@ -222,20 +246,34 @@ export class Skyhop {
       const pl = this.platforms[i];
       if (Math.abs(p.x - pl.x) <= pl.w / 2 + .15 && prevY >= pl.top - .05 && p.y <= pl.top && p.vy <= 0) { p.y = pl.top; p.vy = 0; landed = true; p.safe = i; break; }
     }
-    if (landed && !p.grounded) this.anim.play('run', true);
+    if (landed && !p.grounded) { this.mode = 'run'; this.squash = 1; }
     if (landed) { p.grounded = true; p.sinceGround = 0; } else if (p.grounded) { p.grounded = false; }
-    if (!landed && p.vy < -1 && this.anim.action === 'run') this.anim.play('air', true);
+    if (!landed && p.vy < -1 && this.mode === 'run') this.mode = 'air';
     // fell: gently back on the last island, no lives lost
-    if (p.y < -5) { const pl = this.platforms[p.safe]; p.x = pl.x - pl.w / 4; p.y = pl.top + .02; p.vy = 0; p.hold = .8; p.grounded = true; this.anim.play('run', true); this.ev.onFall?.(); }
+    if (p.y < -5) { const pl = this.platforms[p.safe]; p.x = pl.x - pl.w / 4; p.y = pl.top + .02; p.vy = 0; p.hold = .8; p.grounded = true; this.mode = 'run'; this.ev.onFall?.(); }
     for (const it of this.items) {
       if (it.taken) continue;
-      if (Math.abs(it.x - p.x) < .55 && Math.abs(it.y - (p.y + .7)) < .8) { it.taken = true; this.fruit++; this.ev.onFruit?.(this.fruit); }
+      if (Math.abs(it.x - p.x) < .55 && Math.abs(it.y - (p.y + .9)) < .95) { it.taken = true; this.fruit++; this.ev.onFruit?.(this.fruit); }
     }
     for (const b of this.bees) {
       if (Math.abs(b.mesh.position.x - p.x) < .5 && Math.abs(b.mesh.position.y - (p.y + .6)) < .6 && p.bounce <= 0) { p.bounce = .35; p.vy = Math.max(p.vy, 4); this.ev.onBee?.(); }
     }
     this.ev.onProgress?.(this.progress());
-    if (p.x >= this.flagX && p.grounded) { this.finished = true; this.anim.play('cheer', true); this.ev.onFinish?.(this.fruit); }
+    if (p.x >= this.flagX && p.grounded) { this.finished = true; this.mode = 'cheer'; this.ev.onFinish?.(this.fruit); }
+  }
+  /** Bring the flat illustration to life: run bob and lean, stretch in the air, squash on landing, waving arm, cheering hops. */
+  private animateHero(dt: number) {
+    const t = this.t, r = this.rig; this.squash = Math.max(0, this.squash - dt * 5);
+    let y = 0, lean = 0, sx = 1, sy = 1 + Math.sin(t * 2.2) * .01, armRot = Math.sin(t * 1.4) * .05;
+    if (this.mode === 'run') { y = Math.abs(Math.sin(t * 11)) * .07; lean = -.07; armRot = Math.sin(t * 11) * .12; }
+    else if (this.mode === 'air') { lean = -.12; sx = .95; sy = 1.06; armRot = .25 + Math.sin(t * 22) * .22; }
+    else if (this.mode === 'cheer') { y = Math.abs(Math.sin(t * 6)) * .35; armRot = Math.sin(t * 18) * .35; }
+    sx += this.squash * .12; sy -= this.squash * .15;
+    r.position.y = y; r.rotation.z = THREE.MathUtils.lerp(r.rotation.z, lean, 1 - Math.pow(.001, dt)); r.scale.set(sx, sy, 1);
+    this.arm.rotation.z = armRot;
+    const air = Math.max(0, this.hero.position.y - (this.platforms[this.p.safe]?.top ?? 0)) + y;
+    this.heroShadow.position.y = (this.platforms[this.p.safe]?.top ?? 0) - this.hero.position.y + .01;
+    this.heroShadow.scale.setScalar(Math.max(.4, 1 - air * .4));
   }
   private decor(dt: number) {
     for (const it of this.items) {

@@ -1,6 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
-import {Skyhop, WORLDS} from '../games/skyhop';
-import {webglAvailable} from '../three/ghaffi3d';
+import {Skyhop, WORLDS, webglAvailable} from '../games/skyhop';
 import {speak, stopAll} from '../services/speech';
 import type {Settings} from '../services/store';
 import {Fruit} from './Fruit';

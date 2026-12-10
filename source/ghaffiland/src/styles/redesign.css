@@ -266,14 +266,6 @@ header { border-bottom: 0; }
 .no-motion .sk-tile, .no-motion .cg-obj, .no-motion .sk-merged { animation: none !important; }
 @media (max-width: 380px) { .sk-tile { width: 112px; height: 112px; min-height: 112px; font-size: 64px; } .cg-stage { grid-template-columns: 1fr 110px; } }
 
-/* ---------- 3D Ghaffi ---------- */
-.ghaffi3d { position: absolute; inset: 0; display: block; padding: 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; min-height: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; z-index: 2; }
-.ghaffi3d:hover:not(:disabled), .ghaffi3d:active:not(:disabled) { transform: none; box-shadow: none; }
-.ghaffi3d:focus-visible { outline: 4px solid #ffb22e; outline-offset: -6px; border-radius: 28px; }
-.ghaffi3d canvas { display: block; width: 100% !important; height: 100% !important; }
-.stage .ghaffi3d.hero { bottom: 30px; }
-.guide-avatar .ghaffi3d { inset: 0; }
-@media (min-width: 760px) { .hero-card:not(.welcome-card) .stage .ghaffi3d.hero { bottom: 0; } }
 
 /* ---------- fruit ---------- */
 .fruit { display: block; overflow: visible; filter: drop-shadow(0 2px 2px rgba(43, 26, 18, .12)); }
