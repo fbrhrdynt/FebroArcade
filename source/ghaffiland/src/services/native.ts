@@ -33,7 +33,34 @@ export async function cachedClip(url: string) {
   return URL.createObjectURL(await r.blob());
 }
 
-export type AppRelease = {version: string; versionCode: number; apk: string; size: number; date: string; notes: string[]};
+export type WebBundle = {version: string; zip: string; sha256: string; size: number; minNative: number};
+export type AppRelease = {version: string; versionCode: number; apk: string; size: number; sha256?: string; date: string; notes: string[]; web?: WebBundle};
+
+type UpdaterPlugin = {
+  info(): Promise<{bundle: string}>;
+  apply(o: {url: string; sha256: string; version: string}): Promise<{version: string}>;
+  reset(): Promise<void>;
+  installApk(o: {url: string; sha256: string}): Promise<{started?: boolean; needsPermission?: boolean}>;
+  addListener(e: 'progress', f: (p: {percent: number}) => void): Promise<{remove: () => Promise<void>}>;
+};
+export const Updater = registerPlugin<UpdaterPlugin>('Updater');
+
+/** Compare dotted versions: 1 when a is newer, -1 when older, 0 when equal. */
+export function compareVersions(a: string, b: string) {
+  const x = a.split('.').map(Number), y = b.split('.').map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0 ? 1 : -1; }
+  return 0;
+}
+export type UpdatePlan = {kind: 'none'} | {kind: 'web'; bundle: WebBundle} | {kind: 'apk'; rel: AppRelease};
+/**
+ * What this app needs to be current: nothing, a small in-app web update (no reinstall), or — only when the Android
+ * part itself changed — a new APK.
+ */
+export function planUpdate(rel: AppRelease, webVersion: string, versionCode: number): UpdatePlan {
+  if (rel.web && compareVersions(rel.web.version, webVersion) > 0 && versionCode >= rel.web.minNative) return {kind: 'web', bundle: rel.web};
+  if (rel.versionCode > versionCode && (!rel.web || versionCode < rel.web.minNative)) return {kind: 'apk', rel};
+  return {kind: 'none'};
+}
 export async function latestRelease(): Promise<AppRelease | null> {
   try {
     const r = await fetch(serverUrl('app.json'), {cache: 'no-store'});

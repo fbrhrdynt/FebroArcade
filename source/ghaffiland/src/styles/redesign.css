@@ -377,3 +377,10 @@ header { border-bottom: 0; }
 .voice-pick label.on { background: #ece4ff; outline: 2px solid #4a2e8e; }
 .voice-pick label span { display: grid; }
 .voice-pick small { color: var(--muted); }
+.update-ok { color: #17603a; font-weight: 800; }
+.update-box { display: grid; gap: 6px; padding: 14px 16px; margin: 8px 0; border-radius: 18px; background: #ece4ff; }
+.update-box button { justify-self: start; }
+.update-bar { display: block; height: 10px; border-radius: 999px; background: #e6dcf5; overflow: hidden; margin: 6px 0; }
+.update-bar i { display: block; height: 100%; background: #4a2e8e; transition: width .2s; }
+.parent-button.has-update { position: relative; }
+.parent-button.has-update::after { content: ''; position: absolute; top: 6px; right: 6px; width: 12px; height: 12px; border-radius: 50%; background: #ff4d4d; box-shadow: 0 0 0 2px #fff; }

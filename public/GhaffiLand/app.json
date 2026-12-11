@@ -1,1 +1,21 @@
-{"version": "0.11.0", "versionCode": 12, "apk": "download/GhaffiLand-0.11.0.apk", "size": 10116419, "sha256": "1af1abfaf8346a5acab628eb394213241482dd11b47ca1fd4bc97dc2e801c610", "date": "2026-12-11", "minAndroid": "8.0", "notes": ["Suara narator langsung keluar: semua kalimat sudah disiapkan dan diunduh di latar belakang", "Skyhop lebih ringan dan lancar", "Lebah jadi musuh: injak dari atas supaya kalah", "8 level baru: Kebun Apel sampai Istana Senja, dengan bintang, jamur loncat, dan pijakan bergerak"]}
+{
+ "version": "0.12.0",
+ "versionCode": 13,
+ "apk": "download/GhaffiLand-0.12.0.apk",
+ "size": 10120315,
+ "sha256": "f4d85e99b8a4049d272df3a5ef1ab5aca01b4ed2af2b6e0c73be561e37eba552",
+ "date": "2026-12-11",
+ "minAndroid": "8.0",
+ "notes": [
+  "Update di dalam aplikasi: menu Orang Tua → Cek update, tanpa pasang ulang",
+  "Suara narator langsung keluar dan bisa offline",
+  "Skyhop lebih lancar, lebah jadi musuh, 8 level baru"
+ ],
+ "web": {
+  "version": "0.12.0",
+  "zip": "download/web-0.12.0.zip",
+  "sha256": "de0787705d455e616878203ac17107827abba94288136c5ea36c5afa3a6a1e08",
+  "size": 5759844,
+  "minNative": 13
+ }
+}

@@ -1,6 +1,7 @@
 import {useEffect, useMemo, useState} from 'react';
 import {type Controls, LIMITS, hashPin, pinMatches, readUsage, today, grant, minutesToday, type LockReason} from '../services/parental';
-import {isNative, latestRelease, appInfo, setKidLock, serverUrl, type AppRelease} from '../services/native';
+import {isNative, latestRelease, appInfo, setKidLock, serverUrl, Updater, planUpdate, type AppRelease, type UpdatePlan, type WebBundle} from '../services/native';
+import {WEB_VERSION} from '../version';
 import {worlds, activities} from '../data/curriculum';
 import {Ghaffi} from './Ghaffi';
 
@@ -127,21 +128,49 @@ export function UsageCard({controls}: {controls: Controls}) {
 export function AppCard() {
   const [rel, setRel] = useState<AppRelease | null | undefined>(undefined);
   const [info, setInfo] = useState<{version: string; versionCode: number} | null>(null);
-  useEffect(() => { latestRelease().then(setRel); appInfo().then(setInfo); }, []);
-  const mb = rel ? (rel.size / 1048576).toFixed(0) : '';
-  const update = isNative && rel && info && rel.versionCode > info.versionCode;
+  const [checking, setChecking] = useState(false);
+  const [busy, setBusy] = useState<'' | 'web' | 'apk'>('');
+  const [pct, setPct] = useState(-1);
+  const [msg, setMsg] = useState('');
+  const check = async () => { setChecking(true); setMsg(''); const [r, i] = await Promise.all([latestRelease(), appInfo()]); setRel(r); setInfo(i); setChecking(false); if (!r) setMsg('Belum bisa cek update. Pastikan tablet tersambung internet.'); };
+  useEffect(() => { check(); }, []);
+  useEffect(() => { if (!isNative) return; const h = Updater.addListener('progress', p => setPct(p.percent)); return () => { h.then(x => x.remove()); }; }, []);
+  const plan: UpdatePlan = isNative && rel && info ? planUpdate(rel, WEB_VERSION, info.versionCode) : {kind: 'none'};
+  const mb = (n: number) => `${Math.max(1, Math.round(n / 1048576))} MB`;
+  async function updateWeb(b: WebBundle) {
+    setBusy('web'); setPct(0); setMsg('Mengunduh update…');
+    try { await Updater.apply({url: serverUrl(b.zip), sha256: b.sha256, version: b.version}); setMsg('Update terpasang. GhaffiLand dimuat ulang…'); }
+    catch { setBusy(''); setPct(-1); setMsg('Update gagal. Coba lagi saat internet lancar.'); }
+  }
+  async function updateApk(r: AppRelease) {
+    if (!r.sha256) return;
+    setBusy('apk'); setPct(0); setMsg('Mengunduh aplikasi baru…');
+    try {
+      const res = await Updater.installApk({url: serverUrl(r.apk), sha256: r.sha256});
+      setMsg(res.needsPermission ? 'Izinkan “Instal aplikasi dari sumber ini” untuk GhaffiLand, lalu ketuk tombol ini lagi.' : 'Ikuti layar pemasangan Android. Progres dan PIN tetap tersimpan.');
+    } catch { setMsg('Unduhan gagal. Coba lagi.'); }
+    setBusy(''); setPct(-1);
+  }
   return <section className="settings-card wide app-card">
-    <h2>Aplikasi Android GhaffiLand</h2>
-    {isNative ? <p>Terpasang: <b>v{info?.version ?? '…'}</b>. {update ? <>Versi baru <b>v{rel!.version}</b> tersedia.</> : rel ? 'Sudah versi terbaru.' : 'Sambungkan internet untuk cek pembaruan.'}</p>
-      : <p>Pasang GhaffiLand langsung di tablet anak. Semua permainan, lagu, dan suara ada di dalam aplikasi dan bisa dimainkan tanpa internet. Ada juga kunci layar anak.</p>}
-    {rel === undefined && <p className="note">Mencari versi terbaru…</p>}
-    {rel === null && <p className="note">Info aplikasi belum bisa dimuat. Coba lagi saat online.</p>}
-    {rel && (!isNative || update) && <a className="button primary app-download" href={serverUrl(rel.apk)} download>⬇ Download APK v{rel.version} ({mb} MB)</a>}
-    {rel && !isNative && <ol className="app-steps">
+    <h2>{isNative ? 'Update GhaffiLand' : 'Aplikasi Android GhaffiLand'}</h2>
+    {isNative ? <>
+      <p>Versi terpasang: <b>v{WEB_VERSION}</b> <small className="note">(aplikasi v{info?.version ?? '…'})</small></p>
+      {plan.kind === 'none' && rel && <p className="update-ok">✓ GhaffiLand sudah versi terbaru.</p>}
+      {plan.kind === 'web' && <div className="update-box"><strong>Update tersedia: v{plan.bundle.version}</strong><span>Ukuran {mb(plan.bundle.size)} · tidak perlu pasang ulang aplikasi.</span>
+        <button className="primary" disabled={!!busy} onClick={() => updateWeb(plan.bundle)}>{busy === 'web' ? `Mengunduh… ${pct >= 0 ? pct + '%' : ''}` : '⬇ Update sekarang'}</button></div>}
+      {plan.kind === 'apk' && <div className="update-box"><strong>Versi aplikasi baru: v{plan.rel.version}</strong><span>Bagian Android ikut berubah, jadi Android akan meminta konfirmasi pasang ({mb(plan.rel.size)}).</span>
+        <button className="primary" disabled={!!busy} onClick={() => updateApk(plan.rel)}>{busy === 'apk' ? `Mengunduh… ${pct >= 0 ? pct + '%' : ''}` : '⬇ Download & pasang'}</button></div>}
+      {busy && pct >= 0 && <span className="update-bar" aria-hidden="true"><i style={{width: `${pct}%`}}/></span>}
+      <div className="controls"><button disabled={checking || !!busy} onClick={check}>{checking ? 'Mengecek…' : '↻ Cek update'}</button></div>
+    </> : <p>Pasang GhaffiLand langsung di tablet anak. Semua permainan, lagu, dan suara ada di dalam aplikasi dan bisa dimainkan tanpa internet. Setelah terpasang, update berikutnya cukup lewat tombol “Cek update” di menu Orang Tua tanpa pasang ulang.</p>}
+    {msg && <p role="status" className="note">{msg}</p>}
+    {!isNative && rel === undefined && <p className="note">Mencari versi terbaru…</p>}
+    {!isNative && rel && <a className="button primary app-download" href={serverUrl(rel.apk)} download>⬇ Download APK v{rel.version} ({mb(rel.size)})</a>}
+    {!isNative && rel && <ol className="app-steps">
       <li>Buka halaman ini di tablet anak, lalu ketuk <b>Download APK</b>.</li>
       <li>Buka file <b>GhaffiLand</b> yang sudah terunduh. Jika diminta, izinkan <b>“Instal aplikasi tidak dikenal”</b> untuk browser.</li>
       <li>Ketuk <b>Instal</b>, lalu buka GhaffiLand. Buat PIN di menu Orang Tua dan nyalakan <b>Kunci layar anak</b>.</li>
     </ol>}
-    {rel && rel.notes?.length > 0 && <details><summary>Yang baru di v{rel.version}</summary><ul>{rel.notes.map(n => <li key={n}>{n}</li>)}</ul></details>}
+    {rel && rel.notes?.length > 0 && <details><summary>Yang baru di v{rel.web?.version ?? rel.version}</summary><ul>{rel.notes.map(n => <li key={n}>{n}</li>)}</ul></details>}
   </section>;
 }
