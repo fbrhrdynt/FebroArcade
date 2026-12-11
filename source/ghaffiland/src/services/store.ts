@@ -14,6 +14,7 @@ export function readStore():{settings:Settings;progress:Progress;failed:boolean}
  for(const k of ['narrator','avatar','motion','rewards','save','tv','kidVoice'] as const)if(typeof s[k]==='boolean')settings[k]=s[k];
  // Retire both old styles and their voice overrides without losing progress.
  if(s.voiceStyle==='clear')for(const key of ['voiceId','voiceEn'] as const)if(typeof s[key]==='string'&&s[key].length<=500)settings[key]=s[key];
+ if(s.kidVoiceName==='ceria'||s.kidVoiceName==='teddy')settings.kidVoiceName=s.kidVoiceName;
  if(s.mode==='short'||s.mode==='together')settings.mode=s.mode;
  if(s.questionOrder==='sequential'||s.questionOrder==='random')settings.questionOrder=s.questionOrder;
  if(s.sessionLength==='short'||s.sessionLength==='all')settings.sessionLength=s.sessionLength;

@@ -91,7 +91,7 @@ export function ControlsCard({controls, onControls}: {controls: Controls; onCont
         <h3>Konten yang tampil</h3>
         {worlds.map(w => <label className="toggle" key={w.id}><span>{w.name}</span><input type="checkbox" checked={!controls.hiddenWorlds.includes(w.id)} onChange={e => toggleWorld(w.id, e.target.checked)}/></label>)}
         <label className="toggle"><span>Game Skyhop</span><input type="checkbox" checked={controls.skyhop} onChange={e => set('skyhop', e.target.checked)}/></label>
-        <label className="toggle"><span>17 lagu YouTube (perlu internet)</span><input type="checkbox" checked={controls.youtube} onChange={e => set('youtube', e.target.checked)}/></label>
+        <label className="toggle"><span>Lagu video YouTube (perlu internet)</span><input type="checkbox" checked={controls.youtube} onChange={e => set('youtube', e.target.checked)}/></label>
       </div>
       <div>
         <h3>Keamanan</h3>

@@ -314,135 +314,6 @@ header { border-bottom: 0; }
 .sh-jumpbtn:active:not(:disabled) { background: #ff9a55; box-shadow: 0 2px 0 #c9631f; }
 @media (min-width: 900px) { .sh-btn { width: 88px; height: 88px; } .sh-jumpbtn { width: 112px; height: 112px; } }
 
-/* ---------- Lagu Animasi Ghaffi (offline sing-along) ---------- */
-.sa-list { max-width: 1080px; margin: 0 auto 28px; }
-.sa-list-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-.sa-list-head .kicker { color: #4a2e8e; opacity: 1; }
-.sa-list-head h1 { margin: 4px 0 0; font-size: clamp(1.9rem, 5vw, 3.2rem); line-height: 1.05; }
-.sa-badge { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font-weight: 800; font-size: .92rem; }
-.sa-badge.ok { background: #dff6e4; color: #17603a; }
-.sa-badge.net { background: #fff1d6; color: #7d4a0b; }
-.sa-online-head { max-width: 1080px; margin: 8px auto 4px; }
-.sa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 16px; }
-.sa-card { background: var(--card); border-radius: 26px; box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; }
-.sa-thumb { position: relative; display: block; padding: 0; border-radius: 0; box-shadow: none; aspect-ratio: 16 / 9; overflow: hidden; background: #cfe9ff; }
-.sa-thumb svg { width: 100%; height: 100%; display: block; }
-.sa-thumb:active:not(:disabled) { transform: none; }
-.sa-play { position: absolute; right: 12px; bottom: 12px; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: #ff7a3d; color: #fff; font-size: 1.3rem; box-shadow: 0 6px 16px rgba(0, 0, 0, .25); }
-.sa-card-text { padding: 12px 16px 4px; display: grid; gap: 2px; }
-.sa-card-text strong { font-size: 1.15rem; }
-.sa-card-text span { color: var(--muted); font-weight: 600; }
-.sa-langs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 12px 14px; }
-.sa-langs button { min-height: 48px; padding: 8px; border-radius: 16px; background: #f6eee6; box-shadow: none; font-size: .95rem; }
-.sa-langs b { display: inline-block; margin-right: 4px; padding: 2px 7px; border-radius: 8px; background: #4a2e8e; color: #fff; font-size: .78rem; }
-
-.sa-player { scroll-margin-top: 8px; max-width: 1080px; margin: 0 auto 40px; background: #4a2e8e; border-radius: 30px; padding: 12px; color: #fff; box-shadow: var(--shadow); }
-.sa-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 6px 12px; }
-.sa-title { font-size: clamp(1.2rem, 3vw, 1.7rem); }
-.sa-lang { display: inline-flex; background: rgba(0, 0, 0, .22); border-radius: 999px; padding: 4px; gap: 4px; }
-.sa-lang button { min-height: 40px; padding: 6px 16px; border-radius: 999px; background: transparent; color: #fff; box-shadow: none; }
-.sa-lang button[aria-pressed="true"] { background: #fff; color: #4a2e8e; }
-.sa-stage { position: relative; aspect-ratio: 16 / 9; max-height: 56vh; min-height: 190px; width: 100%; border-radius: 22px; overflow: hidden; background: #9fdcff; }
-.sa-stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.sa-ghaffi { position: absolute; left: 2%; bottom: 4%; width: 17%; aspect-ratio: 474 / 891; --g-w: 100%; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .25)); }
-.sa-ghaffi .ghaffi { width: 100%; height: 100%; cursor: default; }
-.sa-lyrics { margin-top: 10px; padding: 12px 16px 14px; border-radius: 20px; background: rgba(20, 8, 50, .38); text-align: center; }
-.sa-line { margin: 0; font-size: clamp(1.3rem, 4.2vw, 2.7rem); font-weight: 900; line-height: 1.15; color: rgba(255, 255, 255, .62); text-shadow: 0 2px 0 rgba(0, 0, 0, .35); animation: sa-in .3s ease-out; }
-.sa-line span { transition: color .15s ease; }
-.sa-line span.on { color: #ffd94a; }
-.sa-next { margin: 4px 0 0; min-height: 1.2em; font-size: clamp(.85rem, 2.2vw, 1.25rem); font-weight: 700; color: rgba(255, 255, 255, .7); }
-@keyframes sa-in { from { transform: translateY(10px); opacity: 0; } }
-.sa-end { position: absolute; inset: 0 0 0 20%; background: rgba(40, 20, 90, .35); display: grid; place-content: center; gap: 14px; text-align: center; }
-.sa-end strong { font-size: clamp(1.4rem, 4vw, 2.4rem); color: #fff; text-shadow: 0 3px 0 rgba(0, 0, 0, .35); }
-.sa-end div { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-.sa-end button { min-height: 52px; padding: 10px 22px; }
-.sa-controls { display: flex; align-items: center; gap: 10px; padding: 12px 4px 4px; flex-wrap: wrap; }
-.sa-controls button { width: 56px; height: 56px; min-height: 0; padding: 0; border-radius: 50%; font-size: 1.25rem; color: #4a2e8e; }
-.sa-controls .sa-main { width: 70px; height: 70px; background: #ff7a3d; color: #fff; font-size: 1.5rem; }
-.sa-progress { flex: 1 1 160px; height: 12px; border-radius: 999px; background: rgba(255, 255, 255, .22); overflow: hidden; }
-.sa-progress i { display: block; height: 100%; background: #ffd94a; border-radius: inherit; }
-.sa-verse { font-weight: 800; color: rgba(255, 255, 255, .85); }
-@media (max-width: 640px) {
-  .sa-player { border-radius: 22px; padding: 8px; margin-inline: -4px; }
-  .sa-stage { aspect-ratio: 4 / 3; }
-  .sa-ghaffi { width: 22%; left: 0; }
-  .sa-controls { justify-content: center; }
-  .sa-progress { order: 9; flex-basis: 100%; }
-}
-
-/* dancing Ghaffi, keyed to the song tempo */
-.ghaffi.dancing .g-rig { animation: g-dance calc(var(--beat, .5s) * 2) ease-in-out infinite; }
-.ghaffi.dancing .g-arm { animation: g-wave var(--beat, .5s) ease-in-out infinite alternate; }
-@keyframes g-dance { 0%, 100% { transform: rotate(-4deg) translateY(0); } 25% { transform: rotate(0) translateY(-4%) scale(.98, 1.03); } 50% { transform: rotate(4deg) translateY(0) scale(1.03, .97); } 75% { transform: rotate(0) translateY(-4%) scale(.98, 1.03); } }
-
-/* scene motion (paused when the song pauses) */
-.ss { overflow: hidden; }
-.ss text { font: 900 30px/1 system-ui, sans-serif; fill: #2b1a12; }
-.sa-player.is-paused .ss *, .sa-thumb .ss * { animation-play-state: paused !important; }
-.ss-drift { animation: ss-drift 40s linear infinite; }
-.ss-city { animation: ss-scroll calc(var(--beat, .5s) * 32) linear infinite; }
-.ss-road { animation: ss-road calc(var(--beat, .5s) * 2) linear infinite; }
-@keyframes ss-drift { to { transform: translateX(-800px); } }
-@keyframes ss-scroll { to { transform: translateX(-800px); } }
-@keyframes ss-road { to { transform: translateX(-140px); } }
-.ss-wheel { animation: ss-spin calc(var(--beat, .5s) * 2) linear infinite; }
-.act-wheels .ss-wheel { animation-duration: var(--beat, .5s); }
-@keyframes ss-spin { to { transform: rotate(360deg); } }
-.ss-bus-body { animation: ss-bounce var(--beat, .5s) ease-in-out infinite; }
-@keyframes ss-bounce { 50% { transform: translateY(-4px); } }
-.ss-wiper line { transform-box: fill-box; transform-origin: 50% 100%; }
-.act-wipers .ss-wiper line { animation: ss-wipe var(--beat, .5s) ease-in-out infinite alternate; }
-@keyframes ss-wipe { from { transform: rotate(-55deg); } to { transform: rotate(55deg); } }
-.ss-horn { transform-box: fill-box; transform-origin: 0 50%; }
-.act-horn .ss-horn { animation: ss-honk calc(var(--beat, .5s) / 2) ease-in-out infinite alternate; }
-@keyframes ss-honk { to { transform: scale(1.35); } }
-.ss-door-l, .ss-door-r { transition: transform .3s ease; transform-box: fill-box; }
-.act-doors .ss-door-l { animation: ss-door-l calc(var(--beat, .5s) * 2) ease-in-out infinite; }
-.act-doors .ss-door-r { animation: ss-door-r calc(var(--beat, .5s) * 2) ease-in-out infinite; }
-@keyframes ss-door-l { 30%, 70% { transform: translateX(-90%); } }
-@keyframes ss-door-r { 30%, 70% { transform: translateX(90%); } }
-.ss-baby { opacity: 0; }
-.act-baby .ss-baby, .act-mom .ss-baby { opacity: 1; }
-.act-baby .ss-face.f1 { animation: ss-cry calc(var(--beat, .5s) / 2) ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 50%; }
-@keyframes ss-cry { to { transform: rotate(8deg); } }
-.act-mom .ss-face.f0 { animation: ss-nod var(--beat, .5s) ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
-@keyframes ss-nod { to { transform: rotate(-10deg); } }
-.ss-face { animation: ss-nod2 calc(var(--beat, .5s) * 2) ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
-@keyframes ss-nod2 { 50% { transform: translateY(-2px); } }
-.ss-bubble { animation: ss-pop .35s cubic-bezier(.3, 1.6, .5, 1); transform-box: fill-box; transform-origin: 10% 100%; }
-@keyframes ss-pop { from { transform: scale(.2); opacity: 0; } }
-.ss-twinkle { animation: ss-twinkle calc(var(--beat, .5s) * 2) ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
-.ss-twinkle.d1 { animation-delay: calc(var(--beat, .5s) * -.4); } .ss-twinkle.d2 { animation-delay: calc(var(--beat, .5s) * -.8); } .ss-twinkle.d3 { animation-delay: calc(var(--beat, .5s) * -1.2); } .ss-twinkle.d4 { animation-delay: calc(var(--beat, .5s) * -1.6); }
-@keyframes ss-twinkle { 50% { opacity: .25; transform: scale(.5); } }
-.ss-bigstar-in { animation: ss-star calc(var(--beat, .5s) * 2) ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
-@keyframes ss-star { 25% { transform: scale(1.08) rotate(-6deg); } 75% { transform: scale(.96) rotate(6deg); } }
-.ss-bigstar { animation: ss-float calc(var(--beat, .5s) * 8) ease-in-out infinite; }
-@keyframes ss-float { 50% { transform: translate(560px, 190px); } }
-.ss-hop { animation: ss-hop var(--beat, .5s) ease-in-out infinite alternate; }
-@keyframes ss-hop { from { transform: translateY(0); } to { transform: translateY(-14px) rotate(-2deg); } }
-.ss-animal { animation: ss-enter .6s cubic-bezier(.3, 1.4, .5, 1); }
-@keyframes ss-enter { from { transform: translate(-200px, 330px); opacity: 0; } }
-.ss-sun { animation: ss-pulse calc(var(--beat, .5s) * 2) ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
-@keyframes ss-pulse { 50% { transform: scale(1.08); } }
-.ss-flower { animation: ss-sway calc(var(--beat, .5s) * 2) ease-in-out infinite; }
-.ss-flower > * { animation: inherit; }
-@keyframes ss-sway { 50% { opacity: .85; } }
-.ss-bob { animation: ss-bob calc(var(--beat, .5s) * 2) ease-in-out infinite; }
-@keyframes ss-bob { 50% { transform: translateY(8px) rotate(-2deg); } }
-.ss-oar { animation: ss-row calc(var(--beat, .5s) * 3) ease-in-out infinite; }
-.ss-oar > * { transform-origin: 0 0; }
-@keyframes ss-row { 50% { transform: translate(64px, 0) rotate(-22deg); } }
-.ss-wave { animation: ss-road calc(var(--beat, .5s) * 4) linear infinite; }
-.ss-wave.w1 { animation-duration: calc(var(--beat, .5s) * 6); animation-direction: reverse; }
-.ss-wave.w2 { animation-duration: calc(var(--beat, .5s) * 5); }
-.ss-fish { animation: ss-fish calc(var(--beat, .5s) * 6) ease-in-out infinite; }
-@keyframes ss-fish { 0% { transform: translate(820px, 420px); } 40% { transform: translate(620px, 270px) rotate(-30deg); } 60% { transform: translate(540px, 300px) rotate(20deg); } 100% { transform: translate(-120px, 420px); } }
-.ss-lamb-walk { animation: ss-walk calc(var(--beat, .5s) * 16) ease-in-out infinite alternate; }
-@keyframes ss-walk { from { transform: translate(200px, 330px); } to { transform: translate(380px, 330px); } }
-@media (prefers-reduced-motion: reduce) { .ss *, .ghaffi.dancing .g-rig, .ghaffi.dancing .g-arm { animation: none !important; } }
-.sa-controls .sa-voice { width: auto; height: 48px; padding: 0 16px; border-radius: 999px; font-size: .95rem; background: rgba(255, 255, 255, .18); color: #fff; }
-.sa-controls .sa-voice.on { background: #ffd94a; color: #4a2e8e; }
-
 /* ---------- parental controls ---------- */
 .pin { display: grid; justify-items: center; gap: 10px; margin: 8px auto; max-width: 340px; }
 .pin-title { font-size: 1.25rem; }
@@ -483,3 +354,9 @@ header { border-bottom: 0; }
 .usage-top li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; }
 .app-card .app-download { display: inline-flex; align-items: center; gap: 8px; margin: 6px 0; padding: 14px 22px; border-radius: 18px; background: #4a2e8e; color: #fff; font-weight: 800; text-decoration: none; }
 .app-steps { padding-left: 20px; line-height: 1.6; }
+.voice-pick { border: 0; padding: 0; margin: 4px 0 14px; display: grid; gap: 8px; }
+.voice-pick legend { font-weight: 800; margin-bottom: 6px; }
+.voice-pick label { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 16px; background: #f6eee6; cursor: pointer; }
+.voice-pick label.on { background: #ece4ff; outline: 2px solid #4a2e8e; }
+.voice-pick label span { display: grid; }
+.voice-pick small { color: var(--muted); }

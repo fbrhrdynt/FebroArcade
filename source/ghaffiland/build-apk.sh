@@ -11,5 +11,5 @@ trap cleanup EXIT
 sudo fallocate -l 3G "$SWAP" && sudo chmod 600 "$SWAP" && sudo mkswap "$SWAP" >/dev/null && sudo swapon -p 5 "$SWAP"
 rm -rf dist && npx vite build && rm -f dist/sw.js   # the app serves its own files; no service worker inside
 npx cap sync android
-(cd android && nice -n 15 ./gradlew --no-daemon -q assembleRelease)
+(cd android && nice -n 15 ./gradlew --no-daemon -q assembleRelease 2>&1 | grep -v "^Note:" || true)
 ls -la android/app/build/outputs/apk/release/app-release.apk

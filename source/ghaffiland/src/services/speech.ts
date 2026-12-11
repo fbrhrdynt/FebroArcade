@@ -1,4 +1,4 @@
-import {chooseVoice,currentProfile,kidVoiceOn} from './narrator';
+import {chooseVoice,currentProfile,kidVoiceOn,kidVoiceName} from './narrator';
 import {isNative,serverUrl,cachedClip} from './native';
 import {TextToSpeech} from '@capacitor-community/text-to-speech';
 type ResultEvent={results:ArrayLike<ArrayLike<{transcript:string;confidence:number}>>};
@@ -12,7 +12,7 @@ export function talk(on:boolean){window.dispatchEvent(new CustomEvent('ghaffi:ta
 let kid:HTMLAudioElement|null=null;let kidTimer:ReturnType<typeof setTimeout>|undefined;
 export function stopAudio(){if(isNative)TextToSpeech.stop().catch(()=>{});clearTimeout(kidTimer);if(kid){const a=kid;kid=null;a.onplaying=a.onended=a.onerror=null;a.pause();a.removeAttribute('src');a.load();}if('speechSynthesis' in window)window.speechSynthesis.cancel();talk(false);}
 /** Ghaffi's child voice: /GhaffiLand/voice/ renders and caches the clip; falls back to the device voice when it is not reachable. */
-export const kidVoiceUrl=(text:string,lang:string)=>serverUrl('voice/')+`?l=${lang.startsWith('en')?'en':'id'}&t=${encodeURIComponent(text.trim().slice(0,240))}`;
+export const kidVoiceUrl=(text:string,lang:string)=>serverUrl('voice/')+`?v=${kidVoiceName()}&l=${lang.startsWith('en')?'en':'id'}&t=${encodeURIComponent(text.trim().slice(0,240))}`;
 function speakKid(text:string,lang:string,onStatus:((s:string)=>void)|undefined,fallback:()=>void){
  const a=new Audio();kid=a;let done=false;const give=()=>{if(done||kid!==a)return;done=true;stopAudio();fallback();};
  a.volume=Math.min(1,currentProfile().volume+.15);a.playbackRate=Math.max(.8,Math.min(1.25,currentProfile().rate/1.1));
